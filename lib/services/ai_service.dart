@@ -1,14 +1,14 @@
 // lib/services/ai_service.dart
 // Developed by Sir Enocks — Cor Technologies
-// Handles all AI calls (Google Gemini via GeminiAdapter)
+// Handles all AI calls (free AI providers via AiGateway)
 
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'gemini_adapter.dart';
+import 'ai_gateway.dart';
 
 class AiService {
-  // Ignored by GeminiAdapter (the model is chosen there); kept so the
+  // Ignored by AiGateway (the model is chosen there); kept so the
   // request bodies below stay unchanged.
   static const String _model = 'gemini';
 
@@ -71,12 +71,12 @@ Respond ONLY with a valid JSON object in this exact format (no markdown, no prea
       ],
     });
 
-    final response = await GeminiAdapter.post(body)
+    final response = await AiGateway.post(body)
         .timeout(const Duration(seconds: 30));
 
     if (response.statusCode != 200) {
       throw AiException(
-          GeminiAdapter.friendlyError(response.statusCode, response.body));
+          AiGateway.friendlyError(response.statusCode, response.body));
     }
 
     final data = jsonDecode(response.body);
@@ -129,12 +129,12 @@ Respond ONLY with a valid JSON object (no markdown, no preamble):
       ],
     });
 
-    final response = await GeminiAdapter.post(body)
+    final response = await AiGateway.post(body)
         .timeout(const Duration(seconds: 30));
 
     if (response.statusCode != 200) {
       throw AiException(
-          GeminiAdapter.friendlyError(response.statusCode, response.body));
+          AiGateway.friendlyError(response.statusCode, response.body));
     }
 
     final data = jsonDecode(response.body);
@@ -172,12 +172,12 @@ Respond ONLY with a valid JSON object (no markdown, no preamble):
       'messages': messages,
     });
 
-    final response = await GeminiAdapter.post(body)
+    final response = await AiGateway.post(body)
         .timeout(const Duration(seconds: 30));
 
     if (response.statusCode != 200) {
       throw AiException(
-          GeminiAdapter.friendlyError(response.statusCode, response.body));
+          AiGateway.friendlyError(response.statusCode, response.body));
     }
 
     final data = jsonDecode(response.body);
@@ -252,12 +252,12 @@ Respond ONLY with a valid JSON object (no markdown, no preamble):
       ],
     });
 
-    final response = await GeminiAdapter.post(body)
+    final response = await AiGateway.post(body)
         .timeout(const Duration(seconds: 45));
 
     if (response.statusCode != 200) {
       throw AiException(
-          GeminiAdapter.friendlyError(response.statusCode, response.body));
+          AiGateway.friendlyError(response.statusCode, response.body));
     }
 
     final data = jsonDecode(response.body);
@@ -346,12 +346,12 @@ Respond ONLY with a valid JSON object (no markdown, no preamble):
       ],
     });
 
-    final response = await GeminiAdapter.post(body)
+    final response = await AiGateway.post(body)
         .timeout(const Duration(seconds: 45));
 
     if (response.statusCode != 200) {
       throw AiException(
-          GeminiAdapter.friendlyError(response.statusCode, response.body));
+          AiGateway.friendlyError(response.statusCode, response.body));
     }
 
     final data = jsonDecode(response.body);

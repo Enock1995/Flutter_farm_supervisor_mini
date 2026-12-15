@@ -23,6 +23,9 @@ class DatabaseService {
   factory DatabaseService() => _instance;
   DatabaseService._internal();
 
+  /// Current schema version (also used to reject backups from newer apps).
+  static const int schemaVersion = 13;
+
   Database? _database;
   static bool _factoryInitialised = false;
 
@@ -41,10 +44,29 @@ class DatabaseService {
     final String dbPath = await _resolveDbPath();
     return await openDatabase(
       dbPath,
-      version: 13,
+      version: schemaVersion,
       onCreate: _createTables,
       onUpgrade: _onUpgrade,
     );
+  }
+
+  /// Full path of the SQLite file on disk.
+  Future<String> databaseFilePath() => _resolveDbPath();
+
+  /// Flushes pending writes so the file on disk is a complete copy.
+  Future<void> checkpoint() async {
+    final db = await database;
+    try {
+      await db.rawQuery('PRAGMA wal_checkpoint(FULL)');
+    } catch (_) {}
+  }
+
+  /// Closes the database. It reopens by itself on the next use. Used before
+  /// the file is replaced during a restore.
+  Future<void> closeDatabase() async {
+    final db = _database;
+    _database = null;
+    if (db != null && db.isOpen) await db.close();
   }
 
   Future<String> _resolveDbPath() async {

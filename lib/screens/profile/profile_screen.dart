@@ -10,6 +10,8 @@ import '../../models/user_model.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/security_question_card.dart';
 import '../../widgets/delete_account_tile.dart';
+import '../../widgets/backup_restore_card.dart';
+import '../../widgets/ai_settings_tile.dart';
 import '../../config/feature_flags.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -301,6 +303,12 @@ class _PersonalInfoTabState extends State<_PersonalInfoTab> {
             const SizedBox(height: 12),
           ],
           SecurityQuestionCard(phone: user.phone),
+          const SizedBox(height: 12),
+          const BackupRestoreCard(),
+          if (context.watch<AuthProvider>().isNationalAdmin) ...[
+            const SizedBox(height: 12),
+            const AiSettingsTile(),
+          ],
           const SizedBox(height: 12),
           const DeleteAccountTile(),
           const SizedBox(height: 30),
@@ -1066,7 +1074,7 @@ class _AppInfoTab extends StatelessWidget {
             subtitle: 'How we protect your data',
             color: AppColors.info,
             onTap: () => _launchUrl(context,
-                'https://www.sect.co.zw/projects/agricassist/privacy-policy.html'),
+                'https://www.sect.co.zw/agricassistzw/privacy-policy.html'),
           ),
           const SizedBox(height: 12),
           _LinkButton(
@@ -1075,7 +1083,7 @@ class _AppInfoTab extends StatelessWidget {
             subtitle: 'Rules for using AgricAssist ZW',
             color: AppColors.primary,
             onTap: () => _launchUrl(context,
-                'https://www.sect.co.zw/projects/agricassist/terms-and-conditions.html'),
+                'https://www.sect.co.zw/agricassistzw/terms-and-conditions.html'),
           ),
 
           const SizedBox(height: 32),
