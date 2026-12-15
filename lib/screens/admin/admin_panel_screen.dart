@@ -6,10 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../constants/app_theme.dart';
 import '../../providers/auth_provider.dart';
+import '../../config/feature_flags.dart';
 import '../../services/mudhumeni_database_service.dart';
 import '../../services/database_service.dart';
 import '../../models/mudhumeni_model.dart';
 import '../../models/user_model.dart';
+import '../../widgets/custom_text_field.dart';
 import '../../models/vet_model.dart';
 import '../../services/vet_database_service.dart';
 import '../../config/app_config.dart';
@@ -54,8 +56,15 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
     super.dispose();
   }
 
+  bool get _showNetworkTabs =>
+      FeatureFlags.showMudhumeniNetwork || FeatureFlags.showVetServices;
+
   int get _tabCount {
-    if (_me.isNationalAdmin) return 5; // Pending Mudhumeni | Pending Vets | Authorities | All Users | Appoint
+    if (_me.isNationalAdmin) {
+      // Pending Mudhumeni | Pending Vets | Authorities | All Users | Appoint
+      // (the two pending tabs are hidden while those modules are hidden)
+      return _showNetworkTabs ? 5 : 3;
+    }
     if (_me.isProvincialAdmin) return 3; // Pending | District Admins | Mudhumeni
     return 2; // Pending | Mudhumeni
   }
@@ -132,8 +141,8 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
     final pendingCount = _pendingMudhumeni.length;
     if (_me.isNationalAdmin) {
       return [
-        Tab(text: 'Pending Mudhumeni'),
-        const Tab(text: 'Pending Vets'),
+        if (_showNetworkTabs) const Tab(text: 'Pending Mudhumeni'),
+        if (_showNetworkTabs) const Tab(text: 'Pending Vets'),
         const Tab(text: 'Authorities'),
         const Tab(text: 'All Users'),
         const Tab(text: '+ Appoint'),
@@ -156,8 +165,9 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
   List<Widget> _buildViews() {
     if (_me.isNationalAdmin) {
       return [
-        _PendingTab(profiles: _pendingMudhumeni, me: _me, onAction: _load),
-        _PendingVetsTab(onApproved: _load),
+        if (_showNetworkTabs)
+          _PendingTab(profiles: _pendingMudhumeni, me: _me, onAction: _load),
+        if (_showNetworkTabs) _PendingVetsTab(onApproved: _load),
         _AuthoritiesTab(users: _managedUsers, me: _me, onAction: _load),
         _AllUsersTab(users: _managedUsers, me: _me, onAction: _load),
         _AppointTab(me: _me, onAppointed: _load),
@@ -780,7 +790,8 @@ class _AppointTabState extends State<_AppointTab> {
   static const _appointableRoles = [
     ('provincial_admin', '🏢 Provincial Admin'),
     ('district_admin',   '🏬 District Admin'),
-    ('mudhumeni',        '🌿 Mudhumeni Officer'),
+    if (FeatureFlags.showMudhumeniNetwork)
+      ('mudhumeni',        '🌿 Mudhumeni Officer'),
   ];
 
   @override
@@ -904,37 +915,22 @@ class _AppointTabState extends State<_AppointTab> {
           Row(
             children: [
               Expanded(
-                child: TextField(
+                child: CustomTextField(
+                  key: const ValueKey('appoint-phone-field'),
                   controller: _phoneCtrl,
+                  label: 'Phone number',
+                  hint: 'e.g. 0771234567',
+                  prefixIcon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,
-                  style: AppTextStyles.body,
-                  decoration: InputDecoration(
-                    hintText: 'e.g. 0771234567',
-                    hintStyle: AppTextStyles.body.copyWith(
-                        color: AppColors.textHint),
-                    prefixIcon: const Icon(Icons.phone_outlined,
-                        color: _kNational),
-                    filled: true,
-                    fillColor: Colors.white,
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(color: AppColors.divider)),
-                    enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(color: AppColors.divider)),
-                    focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(
-                            color: _kNational, width: 2)),
-                    contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 16),
-                  ),
                 ),
               ),
               const SizedBox(width: 10),
               ElevatedButton(
                 onPressed: _searching ? null : _search,
                 style: ElevatedButton.styleFrom(
+                  // The app theme gives every ElevatedButton an infinite minimum
+                  // width. Inside a Row that squeezed the phone field to nothing.
+                  minimumSize: const Size(0, 52),
                   backgroundColor: _kNational,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(

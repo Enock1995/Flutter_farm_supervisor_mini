@@ -2,6 +2,7 @@
 // Developed by Sir Enocks Cor Technologies
 
 import 'package:flutter/foundation.dart';
+import '../config/feature_flags.dart';
 
 class UserModel {
   final String id;
@@ -49,6 +50,7 @@ class UserModel {
   });
 
   bool get hasPremiumAccess {
+    if (FeatureFlags.freeMode) return true;
     if (!isPremiumSubscribed) return false;
     if (premiumExpiresAt == null) return false;
     return DateTime.now().isBefore(premiumExpiresAt!);

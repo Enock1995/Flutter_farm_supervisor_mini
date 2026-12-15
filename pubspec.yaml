@@ -58,6 +58,10 @@ dependencies:
   geolocator: ^11.0.0
   permission_handler: ^11.3.0
 
+  # App updates (Google Play in-app updates + installed build number)
+  in_app_update: ^4.2.3
+  package_info_plus: ^8.1.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

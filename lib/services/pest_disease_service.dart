@@ -249,13 +249,13 @@ class PestDiseaseService {
     PestOrDisease(
       id: 'faw',
       name: 'Fall Armyworm',
-      localName: 'Hungwe (Shona)',
+      localName: '',
       type: 'pest',
       affectedCrops: ['Maize', 'Sorghum', 'Wheat'],
       imageEmoji: '🐛',
       severity: 'critical',
       description:
-          'Fall Armyworm (Spodoptera frugiperda) is the most destructive '
+          'Fall Armyworm (Spodoptera frugiperda) is one of the most destructive '
           'maize pest in Zimbabwe. Larvae feed inside the whorl and on leaves, '
           'causing characteristic "window pane" damage and ragged holes. '
           'A single larva can destroy an entire plant within days.',
@@ -278,12 +278,12 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Coragen 20SC (Rynaxypyr)',
           activeIngredient: 'Chlorantraniliprole 200g/L',
-          dosage: '150–200ml per hectare in 200L water',
-          frequency: 'Once, repeat after 14 days if needed',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing:
               'Apply when larvae are small (1st–2nd instar). '
               'Direct spray into whorl for best results.',
-          safetyInterval: '1 day',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
             'Highly effective — one application usually sufficient',
             'Best applied early morning or late afternoon',
@@ -294,10 +294,10 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Ampligo 150ZC',
           activeIngredient: 'Chlorantraniliprole + Lambda-cyhalothrin',
-          dosage: '200ml per hectare',
-          frequency: 'Every 14 days',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'At first sign of infestation',
-          safetyInterval: '7 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
             'Broad-spectrum — also controls other pests',
             'Wear PPE: gloves, mask, goggles',
@@ -307,10 +307,10 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Karate Zeon 10CS',
           activeIngredient: 'Lambda-cyhalothrin 100g/L',
-          dosage: '150ml per hectare',
-          frequency: 'Every 7–10 days',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'When 20% of plants show damage',
-          safetyInterval: '7 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
             'Less effective on large larvae',
             'Do not apply near water bodies',
@@ -324,8 +324,8 @@ class PestDiseaseService {
           frequency: 'Seasonal — plant at same time as maize',
           timing: 'At planting',
           safetyNotes: [
-            'Desmodium repels FAW and Striga weed',
-            'Napier grass as border crop traps pests',
+            'Desmodium suppresses Striga weed and can help reduce stemborer and armyworm damage',
+            'A Napier grass border attracts stemborer moths away from the crop',
             'No chemical cost — sustainable long-term',
           ],
         ),
@@ -334,10 +334,10 @@ class PestDiseaseService {
         'Scout fields twice a week from emergence — catch early',
         'Pheromone traps to monitor adult moth populations',
         'Plant early in the season to avoid peak moth flights',
-        'Use FAW-tolerant varieties where available (e.g. SC403)',
+        'Ask Agritex or your seed company about varieties with some FAW tolerance',
         'Intercrop with Desmodium (push-pull method)',
         'Remove crop residues after harvest to break the cycle',
-        'Economic threshold: treat when 20% of plants are infested',
+        'Treat only when scouting shows fresh damage on a significant share of plants (about 20% at whorl stage is commonly used); ask Agritex for the current threshold',
       ],
     ),
 
@@ -368,27 +368,12 @@ class PestDiseaseService {
       treatments: [
         TreatmentOption(
           type: 'chemical',
-          productName: 'Carbofuran 5G (Furadan)',
-          activeIngredient: 'Carbofuran 50g/kg',
-          dosage: '1 teaspoon (5g) per plant whorl',
-          frequency: 'Once at early infestation',
-          timing: 'Apply granules into whorl at 3–4 weeks after emergence',
-          safetyInterval: '60 days',
-          safetyNotes: [
-            'HIGHLY TOXIC — wear full PPE',
-            'Keep away from children and livestock',
-            'Do not use near water sources',
-            'Wash hands thoroughly after use',
-          ],
-        ),
-        TreatmentOption(
-          type: 'chemical',
           productName: 'Lambda-cyhalothrin (Karate)',
           activeIngredient: 'Lambda-cyhalothrin 50g/L',
-          dosage: '200ml per hectare',
-          frequency: 'Every 10–14 days',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'At egg hatch / first instar larvae',
-          safetyInterval: '7 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: ['Wear gloves and mask when spraying'],
         ),
       ],
@@ -414,7 +399,7 @@ class PestDiseaseService {
       imageEmoji: '🍄',
       severity: 'high',
       description:
-          'Cercospora zeae-maydis — the most economically significant '
+          'Caused by Cercospora zeina (also C. zeae-maydis), a major '
           'maize foliar disease in Zimbabwe. Causes rectangular grey/tan '
           'lesions on leaves, reducing photosynthesis and yield.',
       symptoms: [
@@ -435,10 +420,10 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Amistar (Azoxystrobin)',
           activeIngredient: 'Azoxystrobin 250g/L',
-          dosage: '500ml per hectare',
-          frequency: 'Every 14–21 days',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'Apply at first sign — before lesions coalesce',
-          safetyInterval: '14 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
             'Strobilurin fungicide — excellent systemic activity',
             'Rotate with different chemistry to prevent resistance',
@@ -448,15 +433,15 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Tilt 250EC (Propiconazole)',
           activeIngredient: 'Propiconazole 250g/L',
-          dosage: '500ml per hectare',
-          frequency: 'Every 14 days',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'Preventive application from tasseling',
-          safetyInterval: '21 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: ['Triazole fungicide — good curative activity'],
         ),
       ],
       prevention: [
-        'Plant resistant hybrids (SC403, DK8031 have moderate tolerance)',
+        'Ask your seed company or Agritex for hybrids with leaf-spot tolerance',
         'Reduce plant population density to improve airflow',
         'Avoid overhead irrigation in humid conditions',
         'Rotate maize with soybeans or other non-host crops',
@@ -468,7 +453,7 @@ class PestDiseaseService {
     PestOrDisease(
       id: 'maize_streak',
       name: 'Maize Streak Virus',
-      localName: 'Chitukutuku (Shona)',
+      localName: '',
       type: 'disease',
       affectedCrops: ['Maize'],
       imageEmoji: '🌽',
@@ -482,7 +467,7 @@ class PestDiseaseService {
         'Stunted plant growth',
         'Leaves may turn completely yellow in severe cases',
         'No treatment once plant is infected',
-        'Symptoms appear 10–14 days after infection',
+        'Often first noticed on young leaves that emerge after infection',
       ],
       conditions: [
         'High leafhopper populations',
@@ -494,29 +479,19 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Imidacloprid seed dressing',
           activeIngredient: 'Imidacloprid 600g/L',
-          dosage: '5ml per kg of seed',
-          frequency: 'Once — at planting (seed treatment)',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'Treat seed before planting',
-          safetyInterval: 'N/A — systemic seed treatment',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
             'Controls leafhoppers for first 4–6 weeks',
             'Most cost-effective prevention method',
           ],
         ),
-        TreatmentOption(
-          type: 'chemical',
-          productName: 'Karate Zeon (Lambda-cyhalothrin)',
-          activeIngredient: 'Lambda-cyhalothrin 100g/L',
-          dosage: '150ml per hectare',
-          frequency: 'Every 7 days in high-pressure periods',
-          timing: 'When leafhoppers are observed on plants',
-          safetyInterval: '7 days',
-          safetyNotes: ['Target leafhoppers — not the virus itself'],
-        ),
       ],
       prevention: [
         'Plant MSV-resistant varieties — this is the best control',
-        'SC403, SC513, and most modern hybrids have MSV resistance',
+        'Most modern hybrids carry some MSV tolerance — check the seed label or ask Agritex',
         'Treat seed with systemic insecticide before planting',
         'Remove and destroy infected plants early',
         'Control weeds — reduce leafhopper habitat',
@@ -559,12 +534,12 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Coragen 20SC',
           activeIngredient: 'Chlorantraniliprole 200g/L',
-          dosage: '150ml per hectare',
-          frequency: 'Every 10–14 days',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'Apply before larvae enter fruit',
-          safetyInterval: '1 day',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
-            'Best product for Tuta — high efficacy on young larvae',
+            'Effective on young larvae when applied before they enter the fruit',
             'Rotate with other chemistry to prevent resistance',
           ],
         ),
@@ -572,10 +547,10 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Spintor 240SC (Spinosad)',
           activeIngredient: 'Spinosad 240g/L',
-          dosage: '100ml per hectare',
-          frequency: 'Every 7–10 days',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'At first sign of mines',
-          safetyInterval: '3 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
             'Biological insecticide — lower mammalian toxicity',
             'Excellent resistance management partner',
@@ -585,7 +560,7 @@ class PestDiseaseService {
           type: 'biological',
           productName: 'Pheromone traps',
           activeIngredient: 'Tuta absoluta sex pheromone',
-          dosage: '1 trap per 1000 m²',
+          dosage: 'Follow the trap supplier guidance',
           frequency: 'Replace lures every 4–6 weeks',
           timing: 'Install before transplanting',
           safetyNotes: [
@@ -637,10 +612,10 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Mancozeb 80WP (Dithane M-45)',
           activeIngredient: 'Mancozeb 800g/kg',
-          dosage: '2.5g per litre of water',
-          frequency: 'Every 7 days preventively',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'Start before symptoms appear in high-risk conditions',
-          safetyInterval: '7 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
             'Contact fungicide — must cover all leaf surfaces',
             'Re-apply after rain',
@@ -651,12 +626,12 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Ridomil Gold MZ (Mefenoxam + Mancozeb)',
           activeIngredient: 'Mefenoxam 40g/kg + Mancozeb 640g/kg',
-          dosage: '2.5g per litre',
-          frequency: 'Every 10–14 days',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'At first sign of disease',
-          safetyInterval: '14 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
-            'Systemic + contact — excellent curative action',
+            'Systemic + contact — some curative action shortly after infection',
             'Alternate with Mancozeb for resistance management',
           ],
         ),
@@ -664,10 +639,10 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Score 250EC (Difenoconazole)',
           activeIngredient: 'Difenoconazole 250g/L',
-          dosage: '500ml per hectare',
-          frequency: 'Every 14 days',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'Curative — apply when lesions first appear',
-          safetyInterval: '14 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: ['Triazole — good curative activity'],
         ),
       ],
@@ -691,7 +666,7 @@ class PestDiseaseService {
       imageEmoji: '🍄',
       severity: 'critical',
       description:
-          'Phytophthora infestans — the most destructive tomato and '
+          'Phytophthora infestans — one of the most destructive tomato and '
           'potato disease worldwide. Can destroy an entire crop within '
           '1–2 weeks in cool, wet conditions. Caused the Irish Famine.',
       symptoms: [
@@ -706,21 +681,21 @@ class PestDiseaseService {
         'Cool temperatures (15–20°C) with high humidity',
         'Extended leaf wetness from rain or heavy dew',
         'Cool, wet nights and mild days',
-        'Zimbabwe: mainly April–June (cool season)',
+        'Cool, wet or misty weather (rainy season, and cool misty months in the highlands)',
       ],
       treatments: [
         TreatmentOption(
           type: 'chemical',
           productName: 'Ridomil Gold MZ',
           activeIngredient: 'Mefenoxam + Mancozeb',
-          dosage: '2.5g per litre',
-          frequency: 'Every 7–10 days',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing:
               'Begin preventive sprays before cool/wet weather. '
               'Once disease is established, increase to every 5–7 days.',
-          safetyInterval: '14 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
-            'Best product for late blight — systemic activity',
+            'Systemic activity — widely used for late blight',
             'Apply under leaf surfaces for maximum coverage',
           ],
         ),
@@ -728,10 +703,10 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Acrobat MZ (Dimethomorph + Mancozeb)',
           activeIngredient: 'Dimethomorph 90g/kg + Mancozeb 600g/kg',
-          dosage: '2.5g per litre',
-          frequency: 'Every 7–10 days',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'Rotate with Ridomil for resistance management',
-          safetyInterval: '7 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: ['Excellent resistance management partner to Ridomil'],
         ),
       ],
@@ -785,10 +760,10 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Actara 25WG (Thiamethoxam)',
           activeIngredient: 'Thiamethoxam 250g/kg',
-          dosage: '200g per hectare',
-          frequency: 'Every 14 days',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'Apply at first sign of infestation',
-          safetyInterval: '7 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
             'Neonicotinoid — excellent systemic uptake',
             'Avoid use when bees are active',
@@ -798,20 +773,20 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Movento 150OD (Spirotetramat)',
           activeIngredient: 'Spirotetramat 150g/L',
-          dosage: '500ml per hectare',
-          frequency: 'Every 14–21 days',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'For established populations',
-          safetyInterval: '3 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
             'Translaminar — reaches leaf undersides from top spray',
             'Excellent for resistance management',
           ],
         ),
         TreatmentOption(
-          type: 'biological',
+          type: 'cultural',
           productName: 'Yellow sticky traps',
           activeIngredient: 'Physical trap',
-          dosage: '40–50 traps per hectare',
+          dosage: 'Follow the trap supplier guidance',
           frequency: 'Replace every 2–4 weeks',
           timing: 'Install before transplanting',
           safetyNotes: [
@@ -845,7 +820,7 @@ class PestDiseaseService {
       description:
           'Tetranychus urticae — tiny mites that feed on leaf cells, '
           'causing stippling, bronzing, and webbing. Populations explode '
-          'in hot, dry conditions. Resistant to many pesticides.',
+          'in hot, dry conditions. Can develop resistance to many pesticides.',
       symptoms: [
         'Fine stippling (tiny yellow dots) on upper leaf surface',
         'Leaf undersides covered with fine webbing',
@@ -865,12 +840,12 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Abamectin (Agrimec 1.8EC)',
           activeIngredient: 'Abamectin 18g/L',
-          dosage: '500–750ml per hectare',
-          frequency: 'Every 7–10 days',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing:
               'Apply at first sign — mites multiply rapidly. '
               'Spray under leaf surfaces thoroughly.',
-          safetyInterval: '7 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
             'Highly effective on mites',
             'Toxic to bees — do not spray during flowering',
@@ -881,22 +856,22 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Envidor 240SC (Spirodiclofen)',
           activeIngredient: 'Spirodiclofen 240g/L',
-          dosage: '500ml per hectare',
-          frequency: 'Once per season (residual)',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'At early infestation',
-          safetyInterval: '3 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: ['Long residual — one application protects for weeks'],
         ),
         TreatmentOption(
-          type: 'biological',
+          type: 'chemical',
           productName: 'Wettable sulphur (Thiovit)',
           activeIngredient: 'Sulphur 800g/kg',
-          dosage: '3g per litre',
-          frequency: 'Every 7–10 days',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'Preventive and curative',
-          safetyInterval: '1 day',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
-            'Do not apply in temperatures above 35°C (phytotoxic)',
+            'Do not apply in very hot weather (can scorch leaves) — see label',
             'Good organic-compatible option',
             'Available everywhere in Zimbabwe',
           ],
@@ -921,11 +896,11 @@ class PestDiseaseService {
       name: 'Diamondback Moth',
       localName: '',
       type: 'pest',
-      affectedCrops: ['Cabbages', 'Onions'],
+      affectedCrops: ['Cabbages', 'Rape', 'Kale'],
       imageEmoji: '🦋',
       severity: 'high',
       description:
-          'Plutella xylostella — the most important brassica pest worldwide. '
+          'Plutella xylostella — a major brassica pest worldwide. '
           'Highly resistant to many insecticides. Larvae skeletonize leaves, '
           'leaving a "windowpane" of thin tissue.',
       symptoms: [
@@ -945,10 +920,10 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Proclaim 5SG (Emamectin benzoate)',
           activeIngredient: 'Emamectin benzoate 50g/kg',
-          dosage: '200g per hectare',
-          frequency: 'Every 7–10 days',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'When young larvae are present',
-          safetyInterval: '3 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
             'Excellent on DBM including resistant populations',
             'Rotate with Spinosad for resistance management',
@@ -958,12 +933,12 @@ class PestDiseaseService {
           type: 'biological',
           productName: 'Bt (Dipel / Thuricide)',
           activeIngredient: 'Bacillus thuringiensis var. kurstaki',
-          dosage: '1–2kg per hectare',
-          frequency: 'Every 5–7 days',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'When young larvae are actively feeding',
-          safetyInterval: '0 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
-            'Completely safe for humans and beneficial insects',
+            'Low risk to people and most beneficial insects — still follow the label',
             'Only kills caterpillars — excellent for resistance management',
             'Efficacy reduced in full sunlight — apply evening',
           ],
@@ -972,7 +947,7 @@ class PestDiseaseService {
       prevention: [
         'Avoid continuous brassica cultivation in same field',
         'Use fine-mesh netting to exclude adults',
-        'Intercrop with tomatoes, onions, or coriander',
+        'Intercrop with tomatoes, onions or coriander (may reduce egg-laying)',
         'Plant trap crops (Indian mustard) on field borders',
         'Conserve parasitoid wasps (Cotesia plutellae)',
         'Rotate insecticide classes to manage resistance',
@@ -986,7 +961,7 @@ class PestDiseaseService {
     PestOrDisease(
       id: 'fmd',
       name: 'Foot and Mouth Disease (FMD)',
-      localName: 'Murwi (Shona)',
+      localName: '',
       type: 'disease',
       affectedCrops: ['Cattle'],
       imageEmoji: '🐄',
@@ -1006,7 +981,7 @@ class PestDiseaseService {
       ],
       conditions: [
         'Spreads rapidly through direct contact',
-        'Airborne transmission over short distances',
+        'Can also spread on the wind, sometimes over long distances',
         'Contaminated vehicles, equipment, and people',
         'Movement of infected animals',
       ],
@@ -1021,14 +996,15 @@ class PestDiseaseService {
           safetyNotes: [
             'NOTIFIABLE DISEASE — contact DVS immediately',
             'Isolate affected animals immediately',
+            'Do not move or slaughter animals until the vet gives instructions',
             'Provide soft feed and clean water',
             'Treat mouth lesions with glycerine or antiseptic',
-            'Foot baths with 4% sodium carbonate solution',
+            'Disinfect boots, tools and vehicles with 4% sodium carbonate (washing soda) solution',
           ],
         ),
       ],
       prevention: [
-        'VACCINATE annually — FMD vaccines available from DVS/private vets',
+        'Vaccinate only as directed by the Department of Veterinary Services — protection lasts only a few months, so repeat doses are needed',
         'Maintain strict biosecurity — control animal movements',
         'Disinfect vehicles entering the farm',
         'Do not purchase animals from outbreak areas',
@@ -1082,13 +1058,14 @@ class PestDiseaseService {
         ),
       ],
       prevention: [
-        'VACCINATE at day-old with Hitchner B1 or LaSota vaccine',
+        'VACCINATE at day-old with Hitchner B1 or LaSota (or I-2 for village chickens)',
         'Booster vaccine at 3–4 weeks',
         'Maintain good biosecurity — limit visitor access',
         'Prevent wild birds from entering poultry houses',
         'Clean and disinfect houses between flocks',
         'Do not mix birds of different ages',
         'Source chicks from reputable, vaccinated flocks',
+        'Report suspected outbreaks to your veterinary officer',
       ],
     ),
 
@@ -1105,7 +1082,7 @@ class PestDiseaseService {
       imageEmoji: '🍄',
       severity: 'critical',
       description:
-          'Peronospora hyoscyami — the most destructive tobacco disease '
+          'Peronospora hyoscyami — a very destructive tobacco disease '
           'in Zimbabwe. Spreads rapidly in cool, wet conditions and can '
           'devastate an entire crop or seedbed within days.',
       symptoms: [
@@ -1126,14 +1103,14 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Ridomil Gold MZ',
           activeIngredient: 'Mefenoxam + Mancozeb',
-          dosage: '2.5g per litre',
-          frequency: 'Every 7–10 days preventively',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing:
               'Begin preventive sprays at seedbed stage. '
               'In the field: apply at transplanting and fortnightly.',
-          safetyInterval: '14 days',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
-            'Best product for blue mould',
+            'A widely used product for blue mould — check your buyer approved-chemical list before spraying',
             'Apply under leaves for full coverage',
           ],
         ),
@@ -1157,7 +1134,7 @@ class PestDiseaseService {
       name: 'Bean Stem Maggot',
       localName: '',
       type: 'pest',
-      affectedCrops: ['Beans', 'Soybeans', 'Groundnuts'],
+      affectedCrops: ['Beans', 'Soybeans'],
       imageEmoji: '🐛',
       severity: 'high',
       description:
@@ -1181,26 +1158,13 @@ class PestDiseaseService {
           type: 'chemical',
           productName: 'Imidacloprid seed treatment',
           activeIngredient: 'Imidacloprid 600g/L',
-          dosage: '5ml per kg of seed',
-          frequency: 'Once — at planting',
+          dosage: 'Use the rate on the product label',
+          frequency: 'As on the label; do not exceed the number of sprays allowed',
           timing: 'Treat seed before planting',
-          safetyInterval: 'N/A',
+          safetyInterval: 'See the label (pre-harvest interval)',
           safetyNotes: [
             'Most effective preventive measure',
             'Wear gloves when handling treated seed',
-          ],
-        ),
-        TreatmentOption(
-          type: 'chemical',
-          productName: 'Dimethoate 40EC',
-          activeIngredient: 'Dimethoate 400g/L',
-          dosage: '1L per hectare',
-          frequency: 'Every 7 days',
-          timing: 'Spray around stem base at soil level',
-          safetyInterval: '14 days',
-          safetyNotes: [
-            'Direct spray to soil/stem junction',
-            'Wear full PPE — organophosphate',
           ],
         ),
       ],

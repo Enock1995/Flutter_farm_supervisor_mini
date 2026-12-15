@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../config/feature_flags.dart';
 import '../../constants/app_theme.dart';
 import '../../constants/zimbabwe_districts.dart';
 import '../../providers/auth_provider.dart';
@@ -478,8 +479,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           const SizedBox(height: 24),
           _buildLanguageSelector(),
           const SizedBox(height: 24),
-          _buildTrialInfoCard(),
-          const SizedBox(height: 24),
+          if (!FeatureFlags.freeMode) ...[
+            _buildTrialInfoCard(),
+            const SizedBox(height: 24),
+          ],
           PrimaryButton(
             label: 'Next: Account Security',
             icon: Icons.arrow_forward,
@@ -702,6 +705,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   }
 
   Widget _buildLanguageSelector() {
+    const comingSoonColor = Color(0xFF1976D2);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -709,11 +713,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
         const SizedBox(height: 8),
         Row(
           children: AppConstants.languages.map((lang) {
-            final isSelected = _selectedLanguage == lang['code'];
+            final code = lang['code']!;
+            final isAvailable = code == 'en'; // Shona / Ndebele: coming soon
+            final isSelected = isAvailable && _selectedLanguage == code;
             return Expanded(
               child: GestureDetector(
-                onTap: () =>
-                    setState(() => _selectedLanguage = lang['code']!),
+                onTap: isAvailable
+                    ? () => setState(() => _selectedLanguage = code)
+                    : null,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   margin: const EdgeInsets.only(right: 8),
@@ -721,18 +728,22 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? AppColors.primary
-                        : Colors.white,
+                        : isAvailable
+                            ? Colors.white
+                            : comingSoonColor.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: isSelected
                           ? AppColors.primary
-                          : AppColors.divider,
+                          : isAvailable
+                              ? AppColors.divider
+                              : comingSoonColor.withOpacity(0.35),
                       width: isSelected ? 2 : 1,
                     ),
                   ),
                   child: Column(
                     children: [
-                      Text(_languageFlag(lang['code']!),
+                      Text(_languageFlag(code),
                           style: const TextStyle(fontSize: 20)),
                       const SizedBox(height: 4),
                       Text(
@@ -740,11 +751,19 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                         style: AppTextStyles.label.copyWith(
                           color: isSelected
                               ? Colors.white
-                              : AppColors.textPrimary,
+                              : isAvailable
+                                  ? AppColors.textPrimary
+                                  : comingSoonColor,
                           fontWeight: FontWeight.w600,
                         ),
                         textAlign: TextAlign.center,
                       ),
+                      if (!isAvailable)
+                        const Text(
+                          'Coming soon',
+                          style: TextStyle(
+                              fontSize: 10, color: comingSoonColor),
+                        ),
                     ],
                   ),
                 ),

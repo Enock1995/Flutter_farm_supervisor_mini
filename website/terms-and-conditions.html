@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms and Conditions — AgricAssist ZW</title>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green-dark:  #1B4332;
+      --green-mid:   #2D6A4F;
+      --green-light: #52B788;
+      --green-pale:  #D8F3DC;
+      --earth:       #8B5E3C;
+      --gold:        #D4A017;
+      --text-dark:   #1A1A1A;
+      --text-mid:    #3D3D3D;
+      --text-light:  #6B6B6B;
+      --bg:          #F9FAF7;
+      --white:       #FFFFFF;
+      --divider:     #E2EAE4;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    /* ── Header ──────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+      color: white;
+      padding: 60px 24px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .header-icon {
+      font-size: 56px;
+      display: block;
+      margin-bottom: 16px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-8px); }
+    }
+
+    header h1 {
+      font-family: 'Merriweather', serif;
+      font-size: clamp(1.6rem, 5vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    header .subtitle {
+      font-size: 0.95rem;
+      opacity: 0.75;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 20px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 20px;
+      padding: 6px 18px;
+      font-size: 0.82rem;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── Layout ──────────────────────────────────────── */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    /* ── Effective date bar ───────────────────────────── */
+    .date-bar {
+      background: var(--green-pale);
+      border-left: 4px solid var(--green-light);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 20px;
+      margin-bottom: 40px;
+      font-size: 0.9rem;
+      color: var(--green-dark);
+      font-weight: 600;
+    }
+
+    /* ── Intro ───────────────────────────────────────── */
+    .intro {
+      font-size: 1.05rem;
+      color: var(--text-mid);
+      margin-bottom: 48px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    /* ── Section ─────────────────────────────────────── */
+    section {
+      margin-bottom: 44px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .section-number {
+      width: 36px;
+      height: 36px;
+      background: var(--green-dark);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Merriweather', serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    section h2 {
+      font-family: 'Merriweather', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+
+    section p {
+      color: var(--text-mid);
+      margin-bottom: 12px;
+    }
+
+    section p:last-child { margin-bottom: 0; }
+
+    /* ── Data table ──────────────────────────────────── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+
+    .data-table th {
+      background: var(--green-dark);
+      color: white;
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .data-table td {
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      color: var(--text-mid);
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+
+    .data-table tr:nth-child(even) td {
+      background: var(--green-pale);
+    }
+
+    /* ── Info box ────────────────────────────────────── */
+    .info-box {
+      background: white;
+      border: 1px solid var(--divider);
+      border-radius: 10px;
+      padding: 20px 22px;
+      margin: 16px 0;
+    }
+
+    .info-box.highlight {
+      border-left: 4px solid var(--green-light);
+      background: #F0FAF4;
+    }
+
+    .info-box.warning {
+      border-left: 4px solid var(--gold);
+      background: #FFFBF0;
+    }
+
+    /* ── List ────────────────────────────────────────── */
+    ul.policy-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0;
+    }
+
+    ul.policy-list li {
+      padding: 8px 0 8px 28px;
+      position: relative;
+      color: var(--text-mid);
+      font-size: 0.95rem;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    ul.policy-list li:last-child { border-bottom: none; }
+
+    ul.policy-list li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      color: var(--green-light);
+      font-weight: 700;
+    }
+
+    /* ── Third party section ─────────────────────────── */
+    .third-party-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background: white;
+      border: 1px solid var(--divider);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+    }
+
+    .tp-icon {
+      font-size: 28px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .tp-name {
+      font-weight: 700;
+      color: var(--green-dark);
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .tp-desc {
+      font-size: 0.88rem;
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    /* ── Contact ─────────────────────────────────────── */
+    .contact-card {
+      background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+      color: white;
+      border-radius: 14px;
+      padding: 32px;
+      text-align: center;
+    }
+
+    .contact-card h3 {
+      font-family: 'Merriweather', serif;
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+
+    .contact-card p {
+      opacity: 0.8;
+      font-size: 0.92rem;
+      color: white;
+      margin-bottom: 16px;
+    }
+
+    .contact-email {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      padding: 10px 24px;
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: background 0.2s;
+    }
+
+    .contact-email:hover {
+      background: rgba(255,255,255,0.25);
+    }
+
+    /* ── Divider ─────────────────────────────────────── */
+    hr {
+      border: none;
+      border-top: 1px solid var(--divider);
+      margin: 40px 0;
+    }
+
+    /* ── Footer ──────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      background: var(--green-dark);
+      color: rgba(255,255,255,0.6);
+      font-size: 0.85rem;
+    }
+
+    footer strong { color: white; }
+
+    /* ── Responsive ──────────────────────────────────── */
+    @media (max-width: 600px) {
+      .data-table th, .data-table td { padding: 10px 12px; font-size: 0.85rem; }
+      .third-party-card { flex-direction: column; gap: 10px; }
+      .contact-card { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ─────────────────────────────────────────── -->
+<header>
+  <span class="header-icon">📜</span>
+  <h1>Terms and Conditions</h1>
+  <p class="subtitle">AgricAssist ZW — by Sir Enocks Cor Technologies</p>
+  <span class="badge">🇿🇼 Built for Zimbabwean Farmers</span>
+</header>
+
+<!-- ── MAIN CONTENT ───────────────────────────────────── -->
+<div class="container">
+
+  <div class="date-bar">
+    📅 Effective Date: 29 November 2026 &nbsp;|&nbsp; Last Updated: 29 November 2026
+  </div>
+
+  <p class="intro">
+    These Terms and Conditions set out the rules for using <strong>AgricAssist ZW</strong>,
+    developed by <strong>Sir Enocks Cor Technologies</strong>. Please read them
+    carefully. They explain what you can expect from the app, what we expect from
+    you, and the limits of the guidance the app provides.
+  </p>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <h2>Acceptance of These Terms</h2>
+    </div>
+    <p>
+      By creating an account or using AgricAssist ZW, you confirm that you have read,
+      understood, and agree to be bound by these Terms and Conditions and our
+      <a href="privacy-policy.html" style="color: #2D6A4F; font-weight:600;">Privacy Policy</a>.
+      If you do not agree, please do not use the app.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <h2>About AgricAssist ZW</h2>
+    </div>
+    <p>
+      AgricAssist ZW is a mobile application for Android that gives farmers in
+      Zimbabwe tools for crop and livestock management, farm records, weather,
+      soil and input calculations, pest and disease guidance, agricultural news,
+      and AI-assisted features. It is developed and operated by
+      <strong>Sir Enocks Cor Technologies</strong>, Zimbabwe.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <h2>Eligibility</h2>
+    </div>
+    <p>
+      You must be at least 13 years old to use AgricAssist ZW. If you are under 18,
+      you should use the app only with the permission and supervision of a parent
+      or guardian. You agree that the information you provide at registration is
+      accurate and that you will keep it up to date.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <h2>Your Account</h2>
+    </div>
+    <p>You are responsible for your account and everything done under it. You agree to:</p>
+    <ul class="policy-list">
+      <li>Keep your password and security answer confidential</li>
+      <li>Choose a security question and answer that only you can reliably answer</li>
+      <li>Keep your device secure, for example with a screen lock</li>
+      <li>Not share your account or use another person's account</li>
+    </ul>
+    <div class="info-box warning">
+      <strong>⚠️ Account recovery:</strong> Your account exists only on your device.
+      If you forget your password, it can be reset using your security question.
+      If you cannot answer it, we are not able to recover the account for you.
+    </div>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <h2>Free Access and Future Changes</h2>
+    </div>
+    <p>
+      AgricAssist ZW is currently provided to all users free of charge, with no
+      trial period and no payment required. We may introduce optional paid features
+      in future. If we do, we will state the price and what it covers clearly inside
+      the app before you are asked to pay, and features you already use for free
+      will not be charged for without notice.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">6</div>
+      <h2>Farming Information Is Guidance, Not Professional Advice</h2>
+    </div>
+    <p>
+      The content in AgricAssist ZW, including crop calendars, fertiliser and input
+      calculations, pest and disease information, treatment suggestions, livestock
+      health information, and AI-generated answers, is general guidance prepared to
+      help you make decisions. Conditions on every farm differ, and information can
+      be incomplete or out of date. It is <strong>not</strong> a substitute for
+      professional advice, and you use it at your own risk.
+    </p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Topic</th>
+          <th>Always confirm with</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Crop, soil and pest problems</strong></td>
+          <td>Your local Agritex extension officer or a qualified agronomist</td>
+        </tr>
+        <tr>
+          <td><strong>Animal disease and treatment</strong></td>
+          <td>A registered veterinarian or your District Veterinary Office</td>
+        </tr>
+        <tr>
+          <td><strong>Chemicals, pesticides and dosages</strong></td>
+          <td>The product label and the supplier's or manufacturer's instructions</td>
+        </tr>
+        <tr>
+          <td><strong>Notifiable diseases</strong> (e.g. anthrax, foot and mouth)</td>
+          <td>Report immediately to the Department of Veterinary Services</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="info-box warning">
+      <strong>⚠️ Safety first:</strong> Never apply a chemical, treatment or dosage
+      only because the app mentioned it. Read the product label, wear protective
+      equipment, and follow the legal and safety requirements in Zimbabwe.
+    </div>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">7</div>
+      <h2>AI-Powered Features</h2>
+    </div>
+    <p>
+      Some features, such as crop diagnosis, yield estimates and the farming
+      assistant chat, use artificial intelligence. You understand and agree that:
+    </p>
+    <ul class="policy-list">
+      <li>AI answers can be wrong, incomplete or misleading, and must be checked before you act on them</li>
+      <li>Photos and text you submit to an AI feature are sent over the internet to a third-party AI provider (currently Google) to produce the response</li>
+      <li>You should not enter sensitive personal information, such as ID numbers or financial details, into AI features</li>
+      <li>AI features need an internet connection and may be limited, slow or unavailable at times</li>
+    </ul>
+    <p>
+      See our <a href="privacy-policy.html" style="color: #2D6A4F; font-weight:600;">Privacy Policy</a>
+      for how data used by these features is handled.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">8</div>
+      <h2>Weather, News and Third-Party Information</h2>
+    </div>
+    <p>
+      The app shows weather forecasts, agricultural news and other information that
+      comes from third-party sources. We do not control that information and do not
+      guarantee that it is accurate, complete or current. Forecasts in particular
+      can change, and you should not rely on them alone for decisions that risk
+      crops, animals, money or safety. Links to third-party sites and services are
+      provided for convenience, and those parties' own terms and policies apply.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">9</div>
+      <h2>Your Data and Records</h2>
+    </div>
+    <p>
+      The farm records, finances and other information you enter are stored locally
+      on your device. This means:
+    </p>
+    <ul class="policy-list">
+      <li>You are responsible for the accuracy of the records you enter</li>
+      <li>If you uninstall the app, clear its data, or lose or reset your device, your data is permanently lost and we cannot restore it</li>
+      <li>Reports and calculations are only as accurate as the information you provide</li>
+    </ul>
+    <div class="info-box highlight">
+      <strong>🔒 Your data stays yours:</strong> We do not claim ownership of the
+      records you create in the app.
+    </div>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">10</div>
+      <h2>Acceptable Use</h2>
+    </div>
+    <p>You agree not to:</p>
+    <ul class="policy-list">
+      <li>Use the app for any unlawful, fraudulent or harmful purpose</li>
+      <li>Copy, reverse-engineer, decompile or modify the app, or attempt to extract its source code or any keys it uses</li>
+      <li>Attempt to gain unauthorised access to accounts, administrator functions or other users' data</li>
+      <li>Interfere with the app or with the services it relies on, including by abusing AI features</li>
+      <li>Resell, redistribute or republish the app or its content without our written permission</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">11</div>
+      <h2>Intellectual Property</h2>
+    </div>
+    <p>
+      The app, including its design, code, text, graphics, logo and the name
+      AgricAssist ZW, belongs to Sir Enocks Cor Technologies and is protected by
+      applicable intellectual property laws. We grant you a personal,
+      non-exclusive, non-transferable, revocable licence to install and use the
+      app on your own device for your own farming purposes. Nothing in these Terms
+      transfers ownership of any part of the app to you.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">12</div>
+      <h2>Availability and Updates</h2>
+    </div>
+    <p>
+      We work to keep AgricAssist ZW reliable, but we do not guarantee that it will
+      always be available, error-free or compatible with every device. We may
+      update, change, suspend or remove features at any time, for example to fix
+      problems, improve the app or meet legal and store requirements.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">13</div>
+      <h2>Disclaimer of Warranties</h2>
+    </div>
+    <p>
+      To the fullest extent permitted by law, AgricAssist ZW is provided
+      <strong>"as is" and "as available"</strong>, without warranties of any kind,
+      whether express or implied, including any warranty of accuracy, fitness for a
+      particular purpose, or uninterrupted operation.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">14</div>
+      <h2>Limitation of Liability</h2>
+    </div>
+    <p>
+      To the fullest extent permitted by law, Sir Enocks Cor Technologies is not
+      liable for any loss or damage arising from your use of, or inability to use,
+      the app. This includes loss of crops, livestock, income or profit, loss of
+      data, and decisions you make based on the app's content or AI-generated
+      answers. Nothing in these Terms excludes liability that cannot be excluded
+      under the laws of Zimbabwe.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">15</div>
+      <h2>Suspension and Termination</h2>
+    </div>
+    <p>
+      You may stop using the app and delete your account at any time from within the
+      app, or by uninstalling it. We may restrict or end your access if you
+      seriously or repeatedly breach these Terms. Sections that by their nature
+      should continue to apply after termination, including the disclaimers,
+      limitation of liability and governing law, will continue to apply.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">16</div>
+      <h2>Governing Law</h2>
+    </div>
+    <p>
+      These Terms are governed by the laws of the Republic of Zimbabwe. Any dispute
+      that we cannot resolve by discussion will be subject to the jurisdiction of
+      the courts of Zimbabwe.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">17</div>
+      <h2>Changes to These Terms</h2>
+    </div>
+    <p>
+      We may update these Terms from time to time as the app evolves. Changes will
+      be posted on this page with an updated effective date. Continued use of
+      AgricAssist ZW after changes take effect means you accept the updated Terms.
+    </p>
+  </section>
+
+  <hr>
+
+  <!-- Contact -->
+  <div class="contact-card">
+    <h3>📬 Contact Us</h3>
+    <p>
+      If you have any questions about these Terms and Conditions, please contact us:
+    </p>
+    <a href="mailto:sirenocks@outlook.com" class="contact-email">
+      sirenocks@outlook.com
+    </a>
+    <p style="margin-top: 16px; font-size: 0.85rem;">
+      Sir Enocks Cor Technologies &nbsp;·&nbsp; Zimbabwe 🇿🇼
+    </p>
+  </div>
+
+</div>
+
+<!-- ── FOOTER ──────────────────────────────────────────── -->
+<footer>
+  <p>
+    &copy; 2026 <strong>Sir Enocks Cor Technologies</strong>. All rights reserved.
+    &nbsp;|&nbsp; AgricAssist ZW &nbsp;|&nbsp; Zimbabwe
+  </p>
+  <p style="margin-top: 8px;">
+    These terms and conditions were last updated on <strong>29 November 2026</strong>.
+  </p>
+</footer>
+
+</body>
+</html>

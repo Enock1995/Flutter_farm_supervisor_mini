@@ -105,6 +105,45 @@ enum AnimalType {
         return '🐾';
     }
   }
+
+  String get value {
+    switch (this) {
+      case AnimalType.cattle:
+        return 'cattle';
+      case AnimalType.goats:
+        return 'goats';
+      case AnimalType.chickens:
+        return 'chickens';
+      case AnimalType.pigs:
+        return 'pigs';
+      case AnimalType.sheep:
+        return 'sheep';
+      case AnimalType.rabbits:
+        return 'rabbits';
+      case AnimalType.all:
+        return 'all';
+    }
+  }
+
+  static AnimalType fromValue(String value) {
+    switch (value.toLowerCase()) {
+      case 'cattle':
+        return AnimalType.cattle;
+      case 'goats':
+        return AnimalType.goats;
+      case 'chickens':
+      case 'poultry':
+        return AnimalType.chickens;
+      case 'pigs':
+        return AnimalType.pigs;
+      case 'sheep':
+        return AnimalType.sheep;
+      case 'rabbits':
+        return AnimalType.rabbits;
+      default:
+        return AnimalType.all;
+    }
+  }
 }
 
 enum PostType {
@@ -927,6 +966,302 @@ class VetDiseaseReport {
       resolvedAt: map['resolved_at'] as String? ?? '',
       actionTaken: map['action_taken'] as String? ?? '',
       createdAt: map['created_at'] as String? ?? '',
+    );
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// DISEASE REPORT MODEL (NEW - FOR FARMER DISEASE REPORTING)
+// ══════════════════════════════════════════════════════════════════════════════
+
+@immutable
+class DiseaseReport {
+  final int? id;
+  final String farmerId;
+  final String farmerName;
+  final String farmerPhone;
+  final String animalType;
+  final int animalCount;
+  final String symptoms;
+  final String duration;
+  final String severityLevel; // 'mild', 'moderate', 'severe'
+  final bool isContagious;
+  final bool hasDeaths;
+  final String location;
+  final String district;
+  final String province;
+  final String additionalNotes;
+  final String status; // 'pending', 'investigating', 'resolved'
+  final String vetResponse;
+  final String respondedBy;
+  final String createdAt;
+
+  const DiseaseReport({
+    this.id,
+    required this.farmerId,
+    required this.farmerName,
+    required this.farmerPhone,
+    required this.animalType,
+    required this.animalCount,
+    required this.symptoms,
+    required this.duration,
+    required this.severityLevel,
+    required this.isContagious,
+    required this.hasDeaths,
+    required this.location,
+    required this.district,
+    required this.province,
+    required this.additionalNotes,
+    required this.status,
+    this.vetResponse = '',
+    this.respondedBy = '',
+    required this.createdAt,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      if (id != null) 'id': id,
+      'farmer_id': farmerId,
+      'farmer_name': farmerName,
+      'farmer_phone': farmerPhone,
+      'animal_type': animalType,
+      'animal_count': animalCount,
+      'symptoms': symptoms,
+      'duration': duration,
+      'severity_level': severityLevel,
+      'is_contagious': isContagious ? 1 : 0,
+      'has_deaths': hasDeaths ? 1 : 0,
+      'location': location,
+      'district': district,
+      'province': province,
+      'additional_notes': additionalNotes,
+      'status': status,
+      'vet_response': vetResponse,
+      'responded_by': respondedBy,
+      'created_at': createdAt,
+    };
+  }
+
+  factory DiseaseReport.fromMap(Map<String, dynamic> map) {
+    return DiseaseReport(
+      id: map['id'] as int?,
+      farmerId: map['farmer_id'] as String? ?? '',
+      farmerName: map['farmer_name'] as String? ?? '',
+      farmerPhone: map['farmer_phone'] as String? ?? '',
+      animalType: map['animal_type'] as String? ?? 'cattle',
+      animalCount: map['animal_count'] as int? ?? 1,
+      symptoms: map['symptoms'] as String? ?? '',
+      duration: map['duration'] as String? ?? '',
+      severityLevel: map['severity_level'] as String? ?? 'moderate',
+      isContagious: (map['is_contagious'] as int? ?? 0) == 1,
+      hasDeaths: (map['has_deaths'] as int? ?? 0) == 1,
+      location: map['location'] as String? ?? '',
+      district: map['district'] as String? ?? '',
+      province: map['province'] as String? ?? '',
+      additionalNotes: map['additional_notes'] as String? ?? '',
+      status: map['status'] as String? ?? 'pending',
+      vetResponse: map['vet_response'] as String? ?? '',
+      respondedBy: map['responded_by'] as String? ?? '',
+      createdAt: map['created_at'] as String? ?? '',
+    );
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// VACCINATION RECORD MODEL (NEW)
+// ══════════════════════════════════════════════════════════════════════════════
+
+@immutable
+class VaccinationRecord {
+  final int? id;
+  final String farmerId;
+  final String farmerName;
+  final String animalType;
+  final String animalId; // Tag number, optional
+  final int animalCount;
+  final String vaccineName;
+  final String scheduledDate;
+  final String? vaccinatedDate;
+  final String status; // 'scheduled', 'completed'
+  final String notes;
+  final String district;
+  final String vaccinatedBy; // Vet name
+  final String createdAt;
+
+  const VaccinationRecord({
+    this.id,
+    required this.farmerId,
+    required this.farmerName,
+    required this.animalType,
+    required this.animalId,
+    required this.animalCount,
+    required this.vaccineName,
+    required this.scheduledDate,
+    this.vaccinatedDate,
+    required this.status,
+    required this.notes,
+    required this.district,
+    this.vaccinatedBy = '',
+    required this.createdAt,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      if (id != null) 'id': id,
+      'farmer_id': farmerId,
+      'farmer_name': farmerName,
+      'animal_type': animalType,
+      'animal_id': animalId,
+      'animal_count': animalCount,
+      'vaccine_name': vaccineName,
+      'scheduled_date': scheduledDate,
+      'vaccinated_date': vaccinatedDate,
+      'status': status,
+      'notes': notes,
+      'district': district,
+      'vaccinated_by': vaccinatedBy,
+      'created_at': createdAt,
+    };
+  }
+
+  factory VaccinationRecord.fromMap(Map<String, dynamic> map) {
+    return VaccinationRecord(
+      id: map['id'] as int?,
+      farmerId: map['farmer_id'] as String? ?? '',
+      farmerName: map['farmer_name'] as String? ?? '',
+      animalType: map['animal_type'] as String? ?? 'cattle',
+      animalId: map['animal_id'] as String? ?? '',
+      animalCount: map['animal_count'] as int? ?? 1,
+      vaccineName: map['vaccine_name'] as String? ?? '',
+      scheduledDate: map['scheduled_date'] as String? ?? '',
+      vaccinatedDate: map['vaccinated_date'] as String?,
+      status: map['status'] as String? ?? 'scheduled',
+      notes: map['notes'] as String? ?? '',
+      district: map['district'] as String? ?? '',
+      vaccinatedBy: map['vaccinated_by'] as String? ?? '',
+      createdAt: map['created_at'] as String? ?? '',
+    );
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ANIMAL HEALTH RECORD MODEL (NEW)
+// ══════════════════════════════════════════════════════════════════════════════
+
+@immutable
+class AnimalHealthRecord {
+  final int? id;
+  final String farmerId;
+  final String animalType;
+  final String animalId; // Tag/ID number
+  final String breed;
+  final String gender; // 'male', 'female'
+  final String dateOfBirth;
+  final double weight;
+  final String location; // Pen/paddock
+  final String healthStatus; // 'healthy', 'sick', 'under_treatment', 'recovered'
+  final String currentCondition;
+  final String lastUpdated;
+
+  const AnimalHealthRecord({
+    this.id,
+    required this.farmerId,
+    required this.animalType,
+    required this.animalId,
+    required this.breed,
+    required this.gender,
+    required this.dateOfBirth,
+    required this.weight,
+    required this.location,
+    required this.healthStatus,
+    required this.currentCondition,
+    required this.lastUpdated,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      if (id != null) 'id': id,
+      'farmer_id': farmerId,
+      'animal_type': animalType,
+      'animal_id': animalId,
+      'breed': breed,
+      'gender': gender,
+      'date_of_birth': dateOfBirth,
+      'weight': weight,
+      'location': location,
+      'health_status': healthStatus,
+      'current_condition': currentCondition,
+      'last_updated': lastUpdated,
+    };
+  }
+
+  factory AnimalHealthRecord.fromMap(Map<String, dynamic> map) {
+    return AnimalHealthRecord(
+      id: map['id'] as int?,
+      farmerId: map['farmer_id'] as String? ?? '',
+      animalType: map['animal_type'] as String? ?? 'cattle',
+      animalId: map['animal_id'] as String? ?? '',
+      breed: map['breed'] as String? ?? '',
+      gender: map['gender'] as String? ?? 'male',
+      dateOfBirth: map['date_of_birth'] as String? ?? '',
+      weight: (map['weight'] as num?)?.toDouble() ?? 0.0,
+      location: map['location'] as String? ?? '',
+      healthStatus: map['health_status'] as String? ?? 'healthy',
+      currentCondition: map['current_condition'] as String? ?? '',
+      lastUpdated: map['last_updated'] as String? ?? '',
+    );
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TREATMENT RECORD MODEL (NEW)
+// ══════════════════════════════════════════════════════════════════════════════
+
+@immutable
+class TreatmentRecord {
+  final int? id;
+  final int animalRecordId;
+  final String treatmentType;
+  final String medication;
+  final String dosage;
+  final String dateAdministered;
+  final String administeredBy; // Vet name
+  final String notes;
+
+  const TreatmentRecord({
+    this.id,
+    required this.animalRecordId,
+    required this.treatmentType,
+    required this.medication,
+    required this.dosage,
+    required this.dateAdministered,
+    required this.administeredBy,
+    required this.notes,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      if (id != null) 'id': id,
+      'animal_record_id': animalRecordId,
+      'treatment_type': treatmentType,
+      'medication': medication,
+      'dosage': dosage,
+      'date_administered': dateAdministered,
+      'administered_by': administeredBy,
+      'notes': notes,
+    };
+  }
+
+  factory TreatmentRecord.fromMap(Map<String, dynamic> map) {
+    return TreatmentRecord(
+      id: map['id'] as int?,
+      animalRecordId: map['animal_record_id'] as int? ?? 0,
+      treatmentType: map['treatment_type'] as String? ?? '',
+      medication: map['medication'] as String? ?? '',
+      dosage: map['dosage'] as String? ?? '',
+      dateAdministered: map['date_administered'] as String? ?? '',
+      administeredBy: map['administered_by'] as String? ?? '',
+      notes: map['notes'] as String? ?? '',
     );
   }
 }

@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — AgricAssist ZW</title>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green-dark:  #1B4332;
+      --green-mid:   #2D6A4F;
+      --green-light: #52B788;
+      --green-pale:  #D8F3DC;
+      --earth:       #8B5E3C;
+      --gold:        #D4A017;
+      --text-dark:   #1A1A1A;
+      --text-mid:    #3D3D3D;
+      --text-light:  #6B6B6B;
+      --bg:          #F9FAF7;
+      --white:       #FFFFFF;
+      --divider:     #E2EAE4;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    /* ── Header ──────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+      color: white;
+      padding: 60px 24px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .header-icon {
+      font-size: 56px;
+      display: block;
+      margin-bottom: 16px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-8px); }
+    }
+
+    header h1 {
+      font-family: 'Merriweather', serif;
+      font-size: clamp(1.6rem, 5vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    header .subtitle {
+      font-size: 0.95rem;
+      opacity: 0.75;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 20px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 20px;
+      padding: 6px 18px;
+      font-size: 0.82rem;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── Layout ──────────────────────────────────────── */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    /* ── Effective date bar ───────────────────────────── */
+    .date-bar {
+      background: var(--green-pale);
+      border-left: 4px solid var(--green-light);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 20px;
+      margin-bottom: 40px;
+      font-size: 0.9rem;
+      color: var(--green-dark);
+      font-weight: 600;
+    }
+
+    /* ── Intro ───────────────────────────────────────── */
+    .intro {
+      font-size: 1.05rem;
+      color: var(--text-mid);
+      margin-bottom: 48px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    /* ── Section ─────────────────────────────────────── */
+    section {
+      margin-bottom: 44px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .section-number {
+      width: 36px;
+      height: 36px;
+      background: var(--green-dark);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Merriweather', serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    section h2 {
+      font-family: 'Merriweather', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+
+    section p {
+      color: var(--text-mid);
+      margin-bottom: 12px;
+    }
+
+    section p:last-child { margin-bottom: 0; }
+
+    /* ── Data table ──────────────────────────────────── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+
+    .data-table th {
+      background: var(--green-dark);
+      color: white;
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .data-table td {
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      color: var(--text-mid);
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+
+    .data-table tr:nth-child(even) td {
+      background: var(--green-pale);
+    }
+
+    /* ── Info box ────────────────────────────────────── */
+    .info-box {
+      background: white;
+      border: 1px solid var(--divider);
+      border-radius: 10px;
+      padding: 20px 22px;
+      margin: 16px 0;
+    }
+
+    .info-box.highlight {
+      border-left: 4px solid var(--green-light);
+      background: #F0FAF4;
+    }
+
+    .info-box.warning {
+      border-left: 4px solid var(--gold);
+      background: #FFFBF0;
+    }
+
+    /* ── List ────────────────────────────────────────── */
+    ul.policy-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0;
+    }
+
+    ul.policy-list li {
+      padding: 8px 0 8px 28px;
+      position: relative;
+      color: var(--text-mid);
+      font-size: 0.95rem;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    ul.policy-list li:last-child { border-bottom: none; }
+
+    ul.policy-list li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      color: var(--green-light);
+      font-weight: 700;
+    }
+
+    /* ── Third party section ─────────────────────────── */
+    .third-party-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background: white;
+      border: 1px solid var(--divider);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+    }
+
+    .tp-icon {
+      font-size: 28px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .tp-name {
+      font-weight: 700;
+      color: var(--green-dark);
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .tp-desc {
+      font-size: 0.88rem;
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    /* ── Contact ─────────────────────────────────────── */
+    .contact-card {
+      background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+      color: white;
+      border-radius: 14px;
+      padding: 32px;
+      text-align: center;
+    }
+
+    .contact-card h3 {
+      font-family: 'Merriweather', serif;
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+
+    .contact-card p {
+      opacity: 0.8;
+      font-size: 0.92rem;
+      color: white;
+      margin-bottom: 16px;
+    }
+
+    .contact-email {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      padding: 10px 24px;
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: background 0.2s;
+    }
+
+    .contact-email:hover {
+      background: rgba(255,255,255,0.25);
+    }
+
+    /* ── Divider ─────────────────────────────────────── */
+    hr {
+      border: none;
+      border-top: 1px solid var(--divider);
+      margin: 40px 0;
+    }
+
+    /* ── Footer ──────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      background: var(--green-dark);
+      color: rgba(255,255,255,0.6);
+      font-size: 0.85rem;
+    }
+
+    footer strong { color: white; }
+
+    /* ── Responsive ──────────────────────────────────── */
+    @media (max-width: 600px) {
+      .data-table th, .data-table td { padding: 10px 12px; font-size: 0.85rem; }
+      .third-party-card { flex-direction: column; gap: 10px; }
+      .contact-card { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="header-icon">🌽</span>
+  <h1>Privacy Policy</h1>
+  <p class="subtitle">AgricAssist ZW — by Sir Enocks Cor Technologies</p>
+  <span class="badge">🇿🇼 Built for Zimbabwean Farmers</span>
+</header>
+
+<div class="container">
+
+  <div class="date-bar">
+    📅 Effective Date: 29 November 2026 &nbsp;|&nbsp; Last Updated: 29 November 2026
+  </div>
+
+  <p class="intro">
+    This Privacy Policy explains how <strong>AgricAssist ZW</strong>, developed by
+    <strong>Sir Enocks Cor Technologies</strong>, collects, uses and protects your information when you
+    use our mobile application. Our <a href="terms-and-conditions.html" style="color:#2D6A4F;font-weight:600;">Terms and Conditions</a>
+    also apply.
+  </p>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <h2>Information We Collect</h2>
+    </div>
+    <p>
+      AgricAssist ZW collects only what the app needs to work. Most of it is typed in by you and
+      stays on your device:
+    </p>
+    <table class="data-table">
+      <thead><tr><th>Data Type</th><th>Example</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Full Name</strong></td><td>John Moyo</td><td>Account identification</td></tr>
+        <tr><td><strong>Phone Number</strong></td><td>+263 77 123 4567</td><td>Account login</td></tr>
+        <tr><td><strong>Email Address</strong> (optional)</td><td>john@email.com</td><td>Contact details on your profile</td></tr>
+        <tr><td><strong>District &amp; Province</strong></td><td>Gutu, Masvingo</td><td>Agro-ecological region and weather</td></tr>
+        <tr><td><strong>Farm Records</strong></td><td>Crops, livestock, finances, labour, soil, irrigation plots</td><td>Records, reports and personalised advice</td></tr>
+        <tr><td><strong>Photos</strong> (optional)</td><td>A photo of a sick plant or animal; farm photo diary</td><td>AI diagnosis and your own records</td></tr>
+        <tr><td><strong>Location</strong> (optional)</td><td>Farm GPS point, SOS alert location</td><td>Farm mapping and the SOS feature</td></tr>
+        <tr><td><strong>Password &amp; Security Answer</strong></td><td>(stored as one-way hashes only)</td><td>Login and password recovery</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box highlight">
+      <strong>📍 Location is optional and on request only:</strong> AgricAssist ZW asks for location
+      permission only when you use a feature that needs it, such as saving your farm's GPS point or
+      the SOS feature. It does not track you in the background.
+    </div>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <h2>How We Store Your Data</h2>
+    </div>
+    <p>
+      Your account and farm records are stored <strong>locally on your device</strong> in a SQLite
+      database. We do not operate servers that receive or store your records. We never see your
+      password, your records or your photos stored on the device.
+    </p>
+    <div class="info-box highlight">
+      <strong>🔒 Passwords and security answers</strong> are never stored in plain text. They are
+      stored as one-way hashes, so they cannot be read back.
+    </div>
+    <p>
+      If you uninstall the app or clear its data, your locally stored information is deleted from
+      your device. If you have Android device backup switched on, Android may include app data in
+      your own Google account backup. That is controlled by your device settings, not by us.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <h2>How We Use Your Information</h2>
+    </div>
+    <p>We use your information only to provide the app's features:</p>
+    <ul class="policy-list">
+      <li>To create and manage your account and let you log in</li>
+      <li>To recover your account using your security question</li>
+      <li>To personalise advice for your agro-ecological region</li>
+      <li>To show weather and generate reports from your records</li>
+      <li>To produce AI answers when you choose to use an AI feature</li>
+    </ul>
+    <div class="info-box warning">
+      <strong>⚠️ We do not</strong> sell, rent or trade your personal information, and we do not show
+      advertising in the app.
+    </div>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <h2>AI Features and Google Gemini</h2>
+    </div>
+    <p>
+      The AI features (crop and livestock diagnosis, yield estimates, weather and irrigation
+      advice, and the farming assistant chat) work by sending your request over the internet to
+      <strong>Google's Gemini API</strong>. This only happens when you tap an AI feature.
+    </p>
+    <p>What is sent depends on the feature:</p>
+    <ul class="policy-list">
+      <li>The text you type, and any photo you choose to attach for diagnosis</li>
+      <li>Farm details needed for the answer, such as crop, field size, soil type, rainfall, fertiliser used, region, district, and irrigation plot names and sizes</li>
+      <li>Weather data for your district</li>
+    </ul>
+    <p>Your name, phone number, email and password are <strong>not</strong> sent.</p>
+    <div class="info-box warning">
+      <strong>⚠️ Please do not enter personal or sensitive information into AI features.</strong>
+      We use Google's free Gemini API tier. Under Google's terms for the free tier, content submitted
+      may be used by Google to provide and improve its products, and may be reviewed by people.
+      Google's handling is described in its own terms and privacy policy.
+    </div>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <h2>Other Third-Party Services</h2>
+    </div>
+    <p>
+      When your device contacts these services, their own privacy policies apply:
+    </p>
+    <div class="third-party-card">
+      <div class="tp-icon">🌤️</div>
+      <div>
+        <div class="tp-name">OpenWeatherMap (openweathermap.org)</div>
+        <div class="tp-desc">Used to fetch weather forecasts. Only your selected district name is sent. Weather data is cached on your device for offline use.<br><br><a href="https://openweathermap.org/privacy-policy" target="_blank" style="color: #2D6A4F; font-weight:600;">View OpenWeatherMap Privacy Policy →</a></div>
+      </div>
+    </div>
+    <div class="third-party-card">
+      <div class="tp-icon">📰</div>
+      <div>
+        <div class="tp-name">News feeds (rss2json.com and Zimbabwean news sites)</div>
+        <div class="tp-desc">Agri news is loaded from Zimbabwean news websites through the rss2json.com conversion service. Your device's IP address is visible to these services as with any web request, and no account details are sent. When you open an article or a link, it opens in your browser and that website's policy applies.</div>
+      </div>
+    </div>
+    <div class="third-party-card">
+      <div class="tp-icon">🔄</div>
+      <div>
+        <div class="tp-name">Google Play (app updates)</div>
+        <div class="tp-desc">The app asks Google Play whether a newer version is available and can download it through Google Play. Google's privacy policy applies.</div>
+      </div>
+    </div>
+    <div class="third-party-card">
+      <div class="tp-icon">🌐</div>
+      <div>
+        <div class="tp-name">Our website (update notice)</div>
+        <div class="tp-desc">The app reads a small settings file from sect.co.zw to learn the latest version number. No account details are sent. Your device's IP address is visible to the website as with any web request.</div>
+      </div>
+    </div>
+    <p>
+      If paid features are ever introduced, payment would be handled by a payment provider such as
+      Paynow, and this policy would be updated before any payment is requested.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">6</div>
+      <h2>Children's Privacy</h2>
+    </div>
+    <p>
+      AgricAssist ZW is intended for farmers and agricultural practitioners. It is
+      <strong>not directed at children under 13</strong>, and we do not knowingly collect personal
+      information from children. If you believe a child has provided personal information, contact
+      us and we will help remove it.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">7</div>
+      <h2>Data Retention and Deleting Your Account</h2>
+    </div>
+    <div id="delete-account"></div>
+    <p>
+      Because your data is stored on your device, you control it. You can delete your account and
+      all of its data at any time:
+    </p>
+    <ul class="policy-list">
+      <li>In the app, open <strong>Profile</strong> and choose to delete your account. This permanently removes your records from your device.</li>
+      <li>Or uninstall the app, or clear its storage in Android Settings.</li>
+    </ul>
+    <p>
+      We do not hold a copy of your data, so there is nothing further to delete on our side. Text
+      and photos you sent to an AI feature are handled by Google as described in section 4.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">8</div>
+      <h2>Your Rights</h2>
+    </div>
+    <p>You have the right to:</p>
+    <ul class="policy-list">
+      <li>See the personal data held about you inside the app</li>
+      <li>Edit your name and email address from the Profile screen</li>
+      <li>Set or change your security question from the Profile screen</li>
+      <li>Delete your account and data at any time</li>
+      <li>Contact us with any privacy question or concern</li>
+    </ul>
+    <p>
+      We aim to handle personal information in line with Zimbabwe's Cyber and Data Protection Act.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">9</div>
+      <h2>Security</h2>
+    </div>
+    <p>We take reasonable measures to protect your information:</p>
+    <ul class="policy-list">
+      <li>Passwords and security answers are stored only as one-way hashes</li>
+      <li>Your records stay on your device and are protected by Android's app sandbox. Use a screen lock on your phone for further protection</li>
+      <li>Requests to AI, weather and news services are sent over encrypted (HTTPS) connections</li>
+      <li>The app does not store card numbers or other payment details</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <div class="section-number">10</div>
+      <h2>Changes to This Privacy Policy</h2>
+    </div>
+    <p>
+      We may update this policy as the app evolves. Changes will be posted on this page with a new
+      effective date. Continued use of AgricAssist ZW after a change means you accept the updated
+      policy.
+    </p>
+  </section>
+
+  <hr>
+  <div class="contact-card">
+    <h3>📬 Contact Us</h3>
+    <p>
+      If you have any questions, concerns or requests about this Privacy Policy or your personal data,
+      please contact us:
+    </p>
+    <a href="mailto:sirenocks@outlook.com" class="contact-email">sirenocks@outlook.com</a>
+    <p style="margin-top: 16px; font-size: 0.85rem;">
+      Sir Enocks Cor Technologies &nbsp;·&nbsp; Zimbabwe 🇿🇼
+    </p>
+  </div>
+
+</div>
+
+<footer>
+  <p>
+    &copy; 2026 <strong>Sir Enocks Cor Technologies</strong>. All rights reserved.
+    &nbsp;|&nbsp; AgricAssist ZW &nbsp;|&nbsp; Zimbabwe
+  </p>
+  <p style="margin-top: 8px;">
+    This privacy policy was last updated on <strong>29 November 2026</strong>.
+  </p>
+</footer>
+
+</body>
+</html>

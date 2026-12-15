@@ -1,5 +1,5 @@
 // lib/services/agri_news_service.dart
-// Agri News — fetches from multiple RSS feeds relevant to Zimbabwe agriculture.
+// Agri News — fetches RSS feeds from Zimbabwean outlets (agriculture-related items only).
 // Hybrid: live when online, cached (last 20 articles) when offline.
 // Developed by Sir Enocks — Cor Technologies
 
@@ -129,11 +129,39 @@ class AgriNewsService {
   // RSS-to-JSON proxy (rss2json.com — free tier, no key needed)
   static const _rssProxy = 'https://api.rss2json.com/v1/api.json?rss_url=';
 
-  // Zimbabwe & Southern Africa agri RSS feeds
+  // Zimbabwean outlets only. WordPress "search" feeds (?s=...&feed=rss2) return
+  // only posts that match the word, so they are our agriculture-focused
+  // sources. General feeds follow and are filtered by _isAgriRelevant. A feed
+  // that cannot be fetched is skipped, so a dead feed never breaks the screen.
   static const List<Map<String, String>> _feeds = [
     {
-      'url': 'https://www.theindependent.co.zw/feed/',
-      'source': 'Zimbabwe Independent',
+      'url': 'https://www.herald.co.zw/?s=agriculture&feed=rss2',
+      'source': 'The Herald',
+      'category': 'Policy',
+    },
+    {
+      'url': 'https://www.herald.co.zw/?s=farmers&feed=rss2',
+      'source': 'The Herald',
+      'category': 'Policy',
+    },
+    {
+      'url': 'https://www.chronicle.co.zw/?s=agriculture&feed=rss2',
+      'source': 'The Chronicle',
+      'category': 'Policy',
+    },
+    {
+      'url': 'https://www.chronicle.co.zw/?s=farmers&feed=rss2',
+      'source': 'The Chronicle',
+      'category': 'Policy',
+    },
+    {
+      'url': 'https://www.herald.co.zw/feed/',
+      'source': 'The Herald',
+      'category': 'Policy',
+    },
+    {
+      'url': 'https://www.chronicle.co.zw/feed/',
+      'source': 'The Chronicle',
       'category': 'Policy',
     },
     {
@@ -142,19 +170,14 @@ class AgriNewsService {
       'category': 'Market',
     },
     {
-      'url': 'https://www.chronicle.co.zw/feed/',
-      'source': 'The Chronicle',
+      'url': 'https://www.theindependent.co.zw/feed/',
+      'source': 'Zimbabwe Independent',
       'category': 'Policy',
     },
     {
-      'url': 'https://www.farmersweekly.co.za/feed/',
-      'source': "Farmer's Weekly SA",
-      'category': 'Tips & Advice',
-    },
-    {
-      'url': 'https://www.agriorbit.com/feed/',
-      'source': 'AgriOrbit',
-      'category': 'Crop Alerts',
+      'url': 'https://www.dailynews.co.zw/feed',
+      'source': 'Daily News',
+      'category': 'Market',
     },
   ];
 
@@ -205,7 +228,7 @@ class AgriNewsService {
       articles: _applyReadState(staticArticles, prefs),
       fetchedAt: DateTime.now(),
       isFromCache: false,
-      error: networkFailed ? 'You are offline — showing curated news.' : null,
+      error: networkFailed ? 'You are offline — showing farming tips.' : null,
     );
   }
 
@@ -214,76 +237,72 @@ class AgriNewsService {
   // ---------------------------------------------------------------------------
 
   static Future<List<NewsArticle>> _fetchFromFeeds() async {
-    final allArticles = <NewsArticle>[];
-
-    for (final feed in _feeds) {
-      try {
-        final url =
-            '$_rssProxy${Uri.encodeComponent(feed['url']!)}&count=5';
-        final response = await http
-            .get(Uri.parse(url))
-            .timeout(const Duration(seconds: 8));
-
-        if (response.statusCode != 200) continue;
-
-        final json = jsonDecode(response.body) as Map<String, dynamic>;
-        if (json['status'] != 'ok') continue;
-
-        final items = json['items'] as List? ?? [];
-        for (final item in items) {
-          final map = item as Map<String, dynamic>;
-
-          // Filter for agriculture-relevant articles
-          final title   = (map['title'] as String? ?? '').toLowerCase();
-          final content = (map['content'] as String? ?? '').toLowerCase();
-          if (!_isAgriRelevant(title, content)) continue;
-
-          final pubDate = _parseDate(map['pubDate'] as String? ?? '');
-          final id = '${feed['source']}_${pubDate.millisecondsSinceEpoch}';
-
-          // Strip HTML from summary
-          final rawSummary = map['description'] as String? ??
-              map['content'] as String? ?? '';
-          final summary = _stripHtml(rawSummary);
-
-          // Extract image
-          final thumbnail = map['thumbnail'] as String?;
-          final imageUrl  = (thumbnail != null && thumbnail.isNotEmpty)
-              ? thumbnail
-              : _extractImageFromContent(
-                  map['content'] as String? ?? '');
-
-          allArticles.add(NewsArticle(
-            id: id,
-            title: map['title'] as String? ?? 'Untitled',
-            summary: summary.length > 300
-                ? '${summary.substring(0, 297)}…'
-                : summary,
-            imageUrl: imageUrl,
-            source: feed['source']!,
-            sourceUrl: map['link'] as String? ?? '',
-            category: _classifyCategory(
-                map['title'] as String? ?? '',
-                map['content'] as String? ?? '',
-                feed['category']!),
-            publishedAt: pubDate,
-          ));
-        }
-      } catch (_) {
-        continue; // skip failed feed, try next
-      }
-    }
+    // All feeds are fetched at the same time so many feeds stay fast.
+    final results = await Future.wait(_feeds.map(_fetchOneFeed));
+    final allArticles = results.expand((list) => list).toList();
 
     // Sort newest first, deduplicate, cap at _maxCached
     allArticles.sort((a, b) => b.publishedAt.compareTo(a.publishedAt));
     final seen = <String>{};
-    final deduped = allArticles
-        .where((a) => seen.add(a.title.toLowerCase().substring(
-            0, a.title.length.clamp(0, 40))))
+    return allArticles
+        .where((a) => seen.add(a.title
+            .toLowerCase()
+            .substring(0, a.title.length.clamp(0, 40))))
         .take(_maxCached)
         .toList();
+  }
 
-    return deduped;
+  static Future<List<NewsArticle>> _fetchOneFeed(
+      Map<String, String> feed) async {
+    final out = <NewsArticle>[];
+    try {
+      final url =
+          '$_rssProxy${Uri.encodeComponent(feed['url']!)}&count=10';
+      final response = await http
+          .get(Uri.parse(url))
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode != 200) return out;
+
+      final json = jsonDecode(response.body) as Map<String, dynamic>;
+      if (json['status'] != 'ok') return out;
+
+      final items = json['items'] as List? ?? [];
+      for (final item in items) {
+        final map = item as Map<String, dynamic>;
+
+        final title = map['title'] as String? ?? '';
+        final content = map['content'] as String? ?? '';
+        if (!_isAgriRelevant(title, content)) continue;
+
+        final pubDate = _parseDate(map['pubDate'] as String? ?? '');
+        final id = '${feed['source']}_${pubDate.millisecondsSinceEpoch}';
+
+        final rawSummary =
+            map['description'] as String? ?? map['content'] as String? ?? '';
+        final summary = _stripHtml(rawSummary);
+
+        final thumbnail = map['thumbnail'] as String?;
+        final imageUrl = (thumbnail != null && thumbnail.isNotEmpty)
+            ? thumbnail
+            : _extractImageFromContent(content);
+
+        out.add(NewsArticle(
+          id: id,
+          title: title.isEmpty ? 'Untitled' : title,
+          summary: summary.length > 300
+              ? '${summary.substring(0, 297)}…'
+              : summary,
+          imageUrl: imageUrl,
+          source: feed['source']!,
+          sourceUrl: map['link'] as String? ?? '',
+          category: _classifyCategory(title, content, feed['category']!),
+          publishedAt: pubDate,
+        ));
+      }
+    } catch (_) {
+      // skip a failed feed
+    }
+    return out;
   }
 
   // ---------------------------------------------------------------------------
@@ -349,25 +368,41 @@ class AgriNewsService {
   // CLASSIFICATION HELPERS
   // ---------------------------------------------------------------------------
 
+  // Words that clearly mean farming (whole-word matches, so "Washington" or
+  // "England" can no longer count as "ton" or "land").
+  static final RegExp _strongAgri = RegExp(
+    r'\b(farm\w*|agricultur\w*|agribusiness|agri[- ]\w+|agronom\w*|crops?|'
+    r'harvest\w*|maize|tobacco|wheat|sorghum|millet|soya\w*|soybeans?|'
+    r'groundnuts?|cotton|horticultur\w*|livestock|cattle|goats?|poultry|'
+    r'dairy|beef|irrigation|fertili[sz]er\w*|seeds?|agritex|gmb|'
+    r'grain marketing|pfumvudza|intwasa|command agriculture|armyworm|'
+    r'locusts?|drought|food security|smallholder\w*|tillage|veterinar\w*|'
+    r'foot and mouth|anthrax|contract farming|pesticide\w*|herbicide\w*|'
+    r'fungicide\w*|tomato\w*|potato\w*|vegetables?|pigs?|abattoir\w*|'
+    r'rangeland|pasture|dip ?tanks?|dipping)\b',
+    caseSensitive: false,
+  );
+
+  // Headlines about sport, crime, entertainment or party politics.
+  static final RegExp _offTopic = RegExp(
+    r'\b(soccer|football|psl|warriors|dynamos|highlanders|caps united|'
+    r'cricket|rugby|netball|athletics|boxing|concert|album|musician|'
+    r'celebrity|gospel|movie|film|fashion|zanu|election|protest\w*|'
+    r'arrest\w*|court|police|murder|accident)\b',
+    caseSensitive: false,
+  );
+
   static bool _isAgriRelevant(String title, String content) {
-    const keywords = [
-      'farm', 'agri', 'crop', 'harvest', 'maize', 'tobacco', 'wheat',
-      'soil', 'irrigation', 'livestock', 'cattle', 'seed', 'fertilizer',
-      'fertiliser', 'drought', 'rain', 'rainfall', 'grain', 'vegetable',
-      'horticulture', 'cotton', 'soya', 'soybean', 'groundnut', 'food',
-      'rural', 'farmer', 'gmb', 'agritex', 'produce', 'market price',
-      'commodity', 'export', 'import food', 'land', 'crop production',
-      'food security', 'hunger', 'famine', 'harvest', 'planting',
-      'season', 'yield', 'tonne', 'ton', 'hectare', 'acre',
-    ];
-    final combined = '$title $content'.toLowerCase();
-    // Accept if ANY keyword matches in title OR if 2+ match in content
-    final titleMatches =
-        keywords.any((kw) => title.toLowerCase().contains(kw));
-    if (titleMatches) return true;
-    final contentMatches =
-        keywords.where((kw) => combined.contains(kw)).length;
-    return contentMatches >= 2;
+    // A clear farming term in the headline is enough.
+    if (_strongAgri.hasMatch(title)) return true;
+    // Otherwise reject sport / crime / politics headlines outright...
+    if (_offTopic.hasMatch(title)) return false;
+    // ...and accept only if the text uses several different farming terms.
+    final distinct = _strongAgri
+        .allMatches('$title $content')
+        .map((m) => m.group(0)!.toLowerCase())
+        .toSet();
+    return distinct.length >= 3;
   }
 
   static String _classifyCategory(
@@ -440,108 +475,59 @@ class AgriNewsService {
   // ---------------------------------------------------------------------------
 
   static List<NewsArticle> _staticArticles() {
+    // Evergreen farming tips shown when no news can be loaded. These are
+    // general guidance, not news, and contain no prices or dated claims.
     final now = DateTime.now();
+    NewsArticle tip(int n, String title, String summary, String category) =>
+        NewsArticle(
+          id: 'tip_$n',
+          title: title,
+          summary: summary,
+          source: 'AgricAssist ZW tips',
+          sourceUrl: '',
+          category: category,
+          publishedAt: now.subtract(Duration(minutes: n)),
+        );
     return [
-      NewsArticle(
-        id: 'static_1',
-        title: 'GMB Raises Maize Floor Price for 2025 Season',
-        summary:
-            'The Grain Marketing Board has announced an upward review of the maize floor price to USD 210 per tonne for the 2025 marketing season. Farmers are urged to deliver their grain to designated GMB depots across all provinces. Payment will be made in both USD and ZiG within 14 days of delivery.',
-        source: 'AgricAssist ZW',
-        sourceUrl: '',
-        category: 'Market',
-        publishedAt: now.subtract(const Duration(days: 1)),
-      ),
-      NewsArticle(
-        id: 'static_2',
-        title: 'Fall Armyworm Alert: Early Scouting Critical This Season',
-        summary:
-            'Agritex extension officers are warning farmers across Mashonaland and Midlands provinces to begin scouting for fall armyworm from the first rains. The pest can destroy an entire maize crop within days if not caught early. Recommended treatment: Coragen (Chlorantraniliprole) applied at the whorl stage.',
-        source: 'AgricAssist ZW',
-        sourceUrl: '',
-        category: 'Crop Alerts',
-        publishedAt: now.subtract(const Duration(days: 2)),
-      ),
-      NewsArticle(
-        id: 'static_3',
-        title: 'El Niño Risk Reduced — Normal to Above-Normal Rains Forecast',
-        summary:
-            'ZIMMET and regional climate models are forecasting a return to normal rainfall across most of Zimbabwe for the 2025/26 season. Regions I and II are expected to receive 600–900mm. Farmers in drought-prone regions IIb, III, and IV should still maintain conservation farming practices and consider drought-tolerant varieties.',
-        source: 'AgricAssist ZW',
-        sourceUrl: '',
-        category: 'Weather',
-        publishedAt: now.subtract(const Duration(days: 3)),
-      ),
-      NewsArticle(
-        id: 'static_4',
-        title: 'Tomato Prices Peak — Best Time to Sell is Now',
-        summary:
-            'Tomato prices at Mbare Musika have risen to USD 18–25 per 10kg box as the dry season supply tightens. Farmers with irrigated plots in Mashonaland and Manicaland are encouraged to target the May–August window for maximum returns. Supermarket pre-contracts available through Prodairy and Irvines horticulture divisions.',
-        source: 'AgricAssist ZW',
-        sourceUrl: '',
-        category: 'Horticulture',
-        publishedAt: now.subtract(const Duration(days: 4)),
-      ),
-      NewsArticle(
-        id: 'static_5',
-        title: 'Government Expands Command Agriculture to Small-Scale Farmers',
-        summary:
-            'The Ministry of Lands, Agriculture, Fisheries, Water and Rural Development has announced the expansion of the Command Agriculture programme to include A1 and small-scale farmers. Input packages including seed, fertilizer, and chemicals will be available through Agritex district offices. Repayment is in grain at harvest.',
-        source: 'AgricAssist ZW',
-        sourceUrl: '',
-        category: 'Policy',
-        publishedAt: now.subtract(const Duration(days: 5)),
-      ),
-      NewsArticle(
-        id: 'static_6',
-        title: 'Foot and Mouth Disease Alert in Matabeleland',
-        summary:
-            'The Department of Veterinary Services has confirmed an outbreak of Foot and Mouth Disease (FMD) in parts of Matabeleland South. Cattle movement restrictions are now in place. Farmers are urged to vaccinate all cattle and report any suspected cases to the nearest DVS office. The affected areas include Gwanda and Beitbridge districts.',
-        source: 'AgricAssist ZW',
-        sourceUrl: '',
-        category: 'Livestock',
-        publishedAt: now.subtract(const Duration(days: 6)),
-      ),
-      NewsArticle(
-        id: 'static_7',
-        title: 'Agribank Launches USD Loan Facility for Irrigated Farmers',
-        summary:
-            'Agribank Zimbabwe has introduced a new USD-denominated seasonal loan facility specifically for irrigated smallholder farmers. Loans of up to USD 5,000 are available at 12% per annum with a 12-month repayment window. Applications are open at all Agribank branches. Collateral requirements have been relaxed for farmers with registered irrigation equipment.',
-        source: 'AgricAssist ZW',
-        sourceUrl: '',
-        category: 'Finance',
-        publishedAt: now.subtract(const Duration(days: 7)),
-      ),
-      NewsArticle(
-        id: 'static_8',
-        title: '5 Ways to Improve Soil Health Before the Rains',
-        summary:
-            'Good soil preparation before the onset of the rainy season is one of the highest-return investments a farmer can make. Key practices: (1) Apply lime if soil pH is below 5.5, (2) Add compost or manure — 5 tonnes/ha, (3) Deep rip compacted soils, (4) Maintain crop residues as mulch, (5) Avoid burning stubble — it destroys beneficial microorganisms.',
-        source: 'AgricAssist ZW',
-        sourceUrl: '',
-        category: 'Tips & Advice',
-        publishedAt: now.subtract(const Duration(days: 8)),
-      ),
-      NewsArticle(
-        id: 'static_9',
-        title: 'Soybean Prices Surge on Strong Stockfeed Demand',
-        summary:
-            'Soybean prices have reached USD 480–520 per tonne at the farm gate as the poultry and stockfeed industry faces a shortfall in local supply. Farmers who planted soybeans this season are encouraged to approach processors directly for better prices. Seed Co and National Foods are actively contracting soybean farmers for the coming season.',
-        source: 'AgricAssist ZW',
-        sourceUrl: '',
-        category: 'Market',
-        publishedAt: now.subtract(const Duration(days: 9)),
-      ),
-      NewsArticle(
-        id: 'static_10',
-        title: 'Drip Irrigation Kits Now Available at Subsidised Cost',
-        summary:
-            'A new government-supported scheme is making drip irrigation kits available to smallholder farmers at 40% below market price. The kits, supplied by Agrimart and ZFC, cover plots of 0.25 to 1 hectare. Interested farmers should register through their local Agritex office. Priority will be given to women and youth farmers.',
-        source: 'AgricAssist ZW',
-        sourceUrl: '',
-        category: 'Tips & Advice',
-        publishedAt: now.subtract(const Duration(days: 10)),
-      ),
+      tip(
+          1,
+          'Prepare your soil before the rains',
+          'Have your soil tested and apply lime or fertiliser only as the '
+              'results recommend. Compost or well-rotted manure improves soil '
+              'structure and water holding. Plan seed, fertiliser and labour '
+              'needs early.',
+          'Tips & Advice'),
+      tip(
+          2,
+          'Scout maize regularly for fall armyworm',
+          'From emergence, check young maize every week. Look inside the '
+              'whorl for fresh chewing damage and frass. Early detection makes '
+              'control easier. Ask your Agritex extension officer about '
+              'registered products and follow the label exactly.',
+          'Crop Alerts'),
+      tip(
+          3,
+          'Keep your farm records up to date',
+          'Record planting dates, inputs, spraying, harvests, sales and '
+              'expenses as they happen. Good records show which crops and '
+              'practices pay and help you plan the next season.',
+          'Tips & Advice'),
+      tip(
+          4,
+          'Protect your herd: vaccinate and report',
+          'Follow the vaccination schedule advised by your veterinarian or '
+              'the Department of Veterinary Services. Report suspected '
+              'notifiable diseases such as foot and mouth or anthrax '
+              'immediately and do not move sick animals.',
+          'Livestock'),
+      tip(
+          5,
+          'Read the label before you spray',
+          'Always read the pesticide label for the dose, protective '
+              'equipment and the waiting period before harvest. Never store '
+              'chemicals in food or drink containers and keep them away from '
+              'children.',
+          'Tips & Advice'),
     ];
   }
 

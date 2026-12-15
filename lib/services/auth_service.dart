@@ -63,7 +63,7 @@ class AuthService {
 
       // Hash security answer (lowercase, trimmed — not case-sensitive)
       final securityAnswerHash = securityAnswer != null
-          ? _hashPassword(securityAnswer.trim().toLowerCase())
+          ? _hashPassword(_normalizeAnswer(securityAnswer))
           : null;
 
       // Build user
@@ -212,16 +212,52 @@ class AuthService {
   Future<bool> verifySecurityAnswer(String phone, String answer) async {
     try {
       final normalizedPhone = _normalizePhone(phone);
-      final answerHash = _hashPassword(answer.trim().toLowerCase());
+      // Accept the current normalisation (trim, lowercase, collapse spaces)
+      // and the older one (trim, lowercase) so existing accounts still work.
+      final hashes = <String>{
+        _hashPassword(_normalizeAnswer(answer)),
+        _hashPassword(answer.trim().toLowerCase()),
+      }.toList();
       final db = await _db.database;
       final rows = await db.query(
         'users',
         columns: ['id'],
-        where: 'phone = ? AND security_answer_hash = ?',
-        whereArgs: [normalizedPhone, answerHash],
+        where:
+            'phone = ? AND security_answer_hash IN (${hashes.map((_) => '?').join(',')})',
+        whereArgs: [normalizedPhone, ...hashes],
         limit: 1,
       );
       return rows.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Sets or changes the security question. Requires the current password.
+  Future<bool> setSecurityQuestion(String phone, String currentPassword,
+      String question, String answer) async {
+    try {
+      if (question.trim().isEmpty || answer.trim().length < 2) return false;
+      final normalizedPhone = _normalizePhone(phone);
+      final db = await _db.database;
+      final rows = await db.query(
+        'users',
+        columns: ['id'],
+        where: 'phone = ? AND password_hash = ?',
+        whereArgs: [normalizedPhone, _hashPassword(currentPassword)],
+        limit: 1,
+      );
+      if (rows.isEmpty) return false;
+      await db.update(
+        'users',
+        {
+          'security_question': question,
+          'security_answer_hash': _hashPassword(_normalizeAnswer(answer)),
+        },
+        where: 'phone = ?',
+        whereArgs: [normalizedPhone],
+      );
+      return true;
     } catch (_) {
       return false;
     }
@@ -297,6 +333,9 @@ class AuthService {
     final digest = sha256.convert(bytes);
     return digest.toString();
   }
+
+  String _normalizeAnswer(String answer) =>
+      answer.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 
   String _normalizePhone(String phone) {
     phone = phone.trim().replaceAll(' ', '').replaceAll('-', '');

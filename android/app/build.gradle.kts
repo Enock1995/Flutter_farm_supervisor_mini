@@ -17,7 +17,8 @@ if (keyPropertiesFile.exists()) {
 
 android {
     namespace = "zw.co.sirenockscortechnologies.agricassistzw"
-    compileSdk = flutter.compileSdkVersion
+    // Google Play: new apps and updates must target Android 16 (API 36)+.
+    compileSdk = maxOf(flutter.compileSdkVersion, 36)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -32,24 +33,33 @@ android {
     // ── Signing configs ────────────────────────────────────
     signingConfigs {
         create("release") {
-            keyAlias     = keyProperties["keyAlias"] as String
-            keyPassword  = keyProperties["keyPassword"] as String
-            storeFile    = file("${keyProperties["storeFile"]}")
-            storePassword = keyProperties["storePassword"] as String
+            // Only read when key.properties exists, so debug builds on a
+            // machine without the keystore still work.
+            if (keyPropertiesFile.exists()) {
+                keyAlias      = keyProperties["keyAlias"] as String
+                keyPassword   = keyProperties["keyPassword"] as String
+                storeFile     = file("${keyProperties["storeFile"]}")
+                storePassword = keyProperties["storePassword"] as String
+            }
         }
     }
 
     defaultConfig {
         applicationId = "zw.co.sirenockscortechnologies.agricassistzw"
         minSdk        = flutter.minSdkVersion
-        targetSdk     = flutter.targetSdkVersion
+        targetSdk     = maxOf(flutter.targetSdkVersion, 36)
         versionCode   = flutter.versionCode
         versionName   = flutter.versionName
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            // Without key.properties the bundle is debug-signed and Google Play
+            // will reject it, which is the safe outcome.
+            signingConfig = if (keyPropertiesFile.exists())
+                signingConfigs.getByName("release")
+            else
+                signingConfigs.getByName("debug")
             isMinifyEnabled = false
             isShrinkResources = false
         }

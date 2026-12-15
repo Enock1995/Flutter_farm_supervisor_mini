@@ -117,7 +117,7 @@ class VetDatabaseService {
       )
     ''');
 
-    // ── 5. VET DISEASE REPORTS ──────────────────────────────────────────────
+    // ── 5. VET DISEASE REPORTS (Original - for vet reporting) ──────────────
     await db.execute('''
       CREATE TABLE IF NOT EXISTS vet_disease_reports (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -229,9 +229,9 @@ class VetDatabaseService {
       )
     ''');
 
-    // ── 10. ANIMAL HEALTH RECORDS ───────────────────────────────────────────
+    // ── 10. ANIMAL HEALTH RECORDS (Old - will be kept for backward compatibility) ─
     await db.execute('''
-      CREATE TABLE IF NOT EXISTS animal_health_records (
+      CREATE TABLE IF NOT EXISTS old_animal_health_records (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         farmer_id TEXT NOT NULL,
         animal_type TEXT NOT NULL,
@@ -687,7 +687,7 @@ class VetDatabaseService {
   }
 
   // ══════════════════════════════════════════════════════════════════════════
-  // DISEASE REPORT OPERATIONS
+  // DISEASE REPORT OPERATIONS (VetDiseaseReport - for vet reporting)
   // ══════════════════════════════════════════════════════════════════════════
 
   static Future<int> saveDiseaseReport(VetDiseaseReport report) async {
@@ -695,7 +695,7 @@ class VetDatabaseService {
     return db.insert('vet_disease_reports', report.toMap());
   }
 
-  static Future<List<VetDiseaseReport>> getReportsByDistrict(
+  static Future<List<VetDiseaseReport>> getDiseaseReportsByDistrict(
       String district) async {
     final db = await DatabaseService().database;
     final rows = await db.query(
@@ -755,5 +755,120 @@ class VetDatabaseService {
       where: 'id = ?',
       whereArgs: [id],
     );
+  }
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // NEW - FARMER DISEASE REPORTING (DiseaseReport model)
+  // ══════════════════════════════════════════════════════════════════════════
+
+  static Future<void> createDiseaseReport(DiseaseReport report) async {
+    final db = await DatabaseService().database;
+    await db.insert('disease_reports', report.toMap());
+  }
+
+  static Future<List<DiseaseReport>> getReportsByFarmer(String farmerId) async {
+    final db = await DatabaseService().database;
+    final maps = await db.query(
+      'disease_reports',
+      where: 'farmer_id = ?',
+      whereArgs: [farmerId],
+      orderBy: 'created_at DESC',
+    );
+    return maps.map((m) => DiseaseReport.fromMap(m)).toList();
+  }
+
+  static Future<List<DiseaseReport>> getReportsByDistrict(String district) async {
+    final db = await DatabaseService().database;
+    final maps = await db.query(
+      'disease_reports',
+      where: 'district = ?',
+      whereArgs: [district],
+      orderBy: 'created_at DESC',
+    );
+    return maps.map((m) => DiseaseReport.fromMap(m)).toList();
+  }
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // NEW - VACCINATION RECORDS
+  // ══════════════════════════════════════════════════════════════════════════
+
+  static Future<void> createVaccinationRecord(VaccinationRecord vaccination) async {
+    final db = await DatabaseService().database;
+    await db.insert('vaccination_records', vaccination.toMap());
+  }
+
+  static Future<List<VaccinationRecord>> getVaccinationsByFarmer(String farmerId) async {
+    final db = await DatabaseService().database;
+    final maps = await db.query(
+      'vaccination_records',
+      where: 'farmer_id = ?',
+      whereArgs: [farmerId],
+      orderBy: 'scheduled_date ASC',
+    );
+    return maps.map((m) => VaccinationRecord.fromMap(m)).toList();
+  }
+
+  static Future<void> updateVaccinationStatus(
+    int id,
+    String status, {
+    String? vaccinatedDate,
+    String? vaccinatedBy,
+  }) async {
+    final db = await DatabaseService().database;
+    await db.update(
+      'vaccination_records',
+      {
+        'status': status,
+        if (vaccinatedDate != null) 'vaccinated_date': vaccinatedDate,
+        if (vaccinatedBy != null) 'vaccinated_by': vaccinatedBy,
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  static Future<void> deleteVaccination(int id) async {
+    final db = await DatabaseService().database;
+    await db.delete('vaccination_records', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // NEW - ANIMAL HEALTH RECORDS
+  // ══════════════════════════════════════════════════════════════════════════
+
+  static Future<void> createAnimalRecord(AnimalHealthRecord animal) async {
+    final db = await DatabaseService().database;
+    await db.insert('animal_health_records', animal.toMap());
+  }
+
+  static Future<List<AnimalHealthRecord>> getAnimalsByFarmer(String farmerId) async {
+    final db = await DatabaseService().database;
+    final maps = await db.query(
+      'animal_health_records',
+      where: 'farmer_id = ?',
+      whereArgs: [farmerId],
+      orderBy: 'last_updated DESC',
+    );
+    return maps.map((m) => AnimalHealthRecord.fromMap(m)).toList();
+  }
+
+  static Future<void> deleteAnimalRecord(int id) async {
+    final db = await DatabaseService().database;
+    await db.delete('animal_health_records', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // NEW - TREATMENT RECORDS
+  // ══════════════════════════════════════════════════════════════════════════
+
+  static Future<List<TreatmentRecord>> getTreatmentsByAnimal(int animalRecordId) async {
+    final db = await DatabaseService().database;
+    final maps = await db.query(
+      'treatment_records',
+      where: 'animal_record_id = ?',
+      whereArgs: [animalRecordId],
+      orderBy: 'date_administered DESC',
+    );
+    return maps.map((m) => TreatmentRecord.fromMap(m)).toList();
   }
 }

@@ -878,6 +878,24 @@ class PestDetailScreen extends StatelessWidget {
                   Text('💊 Treatment Options',
                       style: AppTextStyles.heading3),
                   const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    margin: const EdgeInsets.only(bottom: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.warning.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                          color: AppColors.warning.withOpacity(0.4)),
+                    ),
+                    child: Text(
+                      'Guidance only. Doses, spray intervals and waiting '
+                      'periods depend on the product and must be taken from '
+                      'its label. Check with your Agritex officer or '
+                      'veterinarian, and use only products registered in '
+                      'Zimbabwe.',
+                      style: AppTextStyles.bodySmall,
+                    ),
+                  ),
                   ...pest.treatments.map(
                       (t) => _TreatmentCard(t: t)),
 

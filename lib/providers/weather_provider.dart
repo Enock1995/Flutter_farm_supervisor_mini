@@ -249,7 +249,7 @@ class WeatherProvider extends ChangeNotifier {
   }
 
   // ── AI Advisory ──────────────────────────────────────────
-  /// Calls Claude AI to generate a detailed farm advisory from weather data.
+  /// Calls AI to generate a detailed farm advisory from weather data.
   Future<void> loadAiAdvisory({
     required String district,
     required String agroRegion,

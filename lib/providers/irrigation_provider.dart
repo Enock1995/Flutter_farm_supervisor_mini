@@ -150,7 +150,7 @@ class IrrigationProvider extends ChangeNotifier {
   }
 
   // ── AI Schedule ──────────────────────────────────────────
-  /// Calls Claude AI to generate an optimised irrigation plan
+  /// Calls AI to generate an optimised irrigation plan
   /// based on all active plots + current weather data.
   Future<void> loadAiSchedule({
     required WeatherData weather,

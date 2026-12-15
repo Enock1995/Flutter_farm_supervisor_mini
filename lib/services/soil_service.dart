@@ -788,27 +788,31 @@ class SoilService {
     }
   }
 
-  // Soil test labs in Zimbabwe
+  // Where to get a soil test. No phone numbers are listed on purpose: contact
+  // details change, so farmers are pointed to the organisation and to Agritex.
   static const List<Map<String, String>> labs = [
     {
-      'name': 'SoilCare Zimbabwe (Harare)',
-      'contact': '+263 242 700 000',
+      'name': 'Chemistry and Soil Research Institute (CSRI), Harare',
+      'contact':
+          'Government soil and plant analysis laboratory (Dept. of Research and '
+          'Specialist Services). Ask your Agritex officer how to submit samples.',
     },
     {
-      'name': 'Agrichem (Pvt) Ltd',
-      'contact': '+263 242 335 351',
+      'name': 'University of Zimbabwe — Soil Science and Agricultural Engineering',
+      'contact':
+          'University department in Harare. Ask the department whether it '
+          'accepts farmer samples.',
     },
     {
-      'name': 'Tobacco Research Board — Harare',
-      'contact': '+263 242 575 452',
+      'name': 'Your local Agritex office',
+      'contact':
+          'Advice on how to take a soil sample and where to send it.',
     },
     {
-      'name': 'University of Zimbabwe — Soil Science',
-      'contact': '+263 242 303 211',
-    },
-    {
-      'name': 'ZFC Agronomy Service',
-      'contact': 'Available at ZFC depots',
+      'name': 'Tip: use recognised laboratories only',
+      'contact':
+          'Ask Agritex before paying anyone for soil tests or fertiliser '
+          'recommendations.',
     },
   ];
 }

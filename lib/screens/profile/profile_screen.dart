@@ -8,6 +8,9 @@ import '../../providers/auth_provider.dart';
 import '../../providers/farm_profile_provider.dart';
 import '../../models/user_model.dart';
 import '../../widgets/primary_button.dart';
+import '../../widgets/security_question_card.dart';
+import '../../widgets/delete_account_tile.dart';
+import '../../config/feature_flags.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -293,7 +296,13 @@ class _PersonalInfoTabState extends State<_PersonalInfoTab> {
               value: _formatDate(user.registeredAt)),
           const SizedBox(height: 12),
 
-          _buildSubscriptionCard(user),
+          if (!FeatureFlags.freeMode) ...[
+            _buildSubscriptionCard(user),
+            const SizedBox(height: 12),
+          ],
+          SecurityQuestionCard(phone: user.phone),
+          const SizedBox(height: 12),
+          const DeleteAccountTile(),
           const SizedBox(height: 30),
         ],
       ),
@@ -1033,39 +1042,40 @@ class _AppInfoTab extends StatelessWidget {
                 'All 5 agro-ecological regions of Zimbabwe — from Region I highlands to Region V lowveld.',
           ),
           const SizedBox(height: 12),
-          _AppInfoTile(
-            icon: Icons.payments_outlined,
-            title: 'Subscription',
-            value:
-                '14-day free trial, then \$2.99 USD (one-time lifetime payment). Payable via EcoCash.',
-          ),
-          const SizedBox(height: 12),
+          if (!FeatureFlags.freeMode) ...[
+            _AppInfoTile(
+              icon: Icons.payments_outlined,
+              title: 'Subscription',
+              value:
+                  '14-day free trial, then \$2.99 USD (one-time lifetime payment). Payable via EcoCash.',
+            ),
+            const SizedBox(height: 12),
+          ],
           _AppInfoTile(
             icon: Icons.translate,
             title: 'Languages',
-            value: 'English, ChiShona, IsiNdebele',
+            value: 'English (ChiShona and IsiNdebele coming soon)',
           ),
 
           const SizedBox(height: 28),
 
           // ── External links ───────────────────────────
           _LinkButton(
-            icon: Icons.language_outlined,
-            label: 'Visit Our Website',
-            subtitle: 'blog3.wuaze.com',
-            color: AppColors.primary,
-            onTap: () => _launchUrl(
-                context, 'https://blog3.wuaze.com'),
-          ),
-          const SizedBox(height: 12),
-          _LinkButton(
             icon: Icons.privacy_tip_outlined,
             label: 'Privacy Policy',
             subtitle: 'How we protect your data',
             color: AppColors.info,
-            onTap: () => _launchUrl(
-                context,
-                'https://blog3.wuaze.com/privacy-policy.html'),
+            onTap: () => _launchUrl(context,
+                'https://www.sect.co.zw/projects/agricassist/privacy-policy.html'),
+          ),
+          const SizedBox(height: 12),
+          _LinkButton(
+            icon: Icons.description_outlined,
+            label: 'Terms and Conditions',
+            subtitle: 'Rules for using AgricAssist ZW',
+            color: AppColors.primary,
+            onTap: () => _launchUrl(context,
+                'https://www.sect.co.zw/projects/agricassist/terms-and-conditions.html'),
           ),
 
           const SizedBox(height: 32),

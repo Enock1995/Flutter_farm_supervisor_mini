@@ -1,24 +1,16 @@
 // lib/services/ai_service.dart
 // Developed by Sir Enocks — Cor Technologies
-// Handles all Claude AI API calls for farm_supervisor premium features
+// Handles all AI calls (Google Gemini via GeminiAdapter)
 
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import '../config/app_config.dart';
+import 'gemini_adapter.dart';
 
 class AiService {
-  static const String _apiUrl = 'https://api.anthropic.com/v1/messages';
-  static const String _model = 'claude-opus-4-5';
-  static const String _apiVersion = '2023-06-01';
-
-  // ── Shared headers ──────────────────────────────────────
-  static Map<String, String> get _headers => {
-        'Content-Type': 'application/json',
-        'x-api-key': AppConfig.claudeApiKey,
-        'anthropic-version': _apiVersion,
-      };
+  // Ignored by GeminiAdapter (the model is chosen there); kept so the
+  // request bodies below stay unchanged.
+  static const String _model = 'gemini';
 
   // =========================================================
   // 1. CROP & LIVESTOCK DIAGNOSIS
@@ -79,12 +71,12 @@ Respond ONLY with a valid JSON object in this exact format (no markdown, no prea
       ],
     });
 
-    final response = await http
-        .post(Uri.parse(_apiUrl), headers: _headers, body: body)
+    final response = await GeminiAdapter.post(body)
         .timeout(const Duration(seconds: 30));
 
     if (response.statusCode != 200) {
-      throw AiException('API error ${response.statusCode}: ${response.body}');
+      throw AiException(
+          GeminiAdapter.friendlyError(response.statusCode, response.body));
     }
 
     final data = jsonDecode(response.body);
@@ -137,12 +129,12 @@ Respond ONLY with a valid JSON object (no markdown, no preamble):
       ],
     });
 
-    final response = await http
-        .post(Uri.parse(_apiUrl), headers: _headers, body: body)
+    final response = await GeminiAdapter.post(body)
         .timeout(const Duration(seconds: 30));
 
     if (response.statusCode != 200) {
-      throw AiException('API error ${response.statusCode}: ${response.body}');
+      throw AiException(
+          GeminiAdapter.friendlyError(response.statusCode, response.body));
     }
 
     final data = jsonDecode(response.body);
@@ -180,12 +172,12 @@ Respond ONLY with a valid JSON object (no markdown, no preamble):
       'messages': messages,
     });
 
-    final response = await http
-        .post(Uri.parse(_apiUrl), headers: _headers, body: body)
+    final response = await GeminiAdapter.post(body)
         .timeout(const Duration(seconds: 30));
 
     if (response.statusCode != 200) {
-      throw AiException('API error ${response.statusCode}: ${response.body}');
+      throw AiException(
+          GeminiAdapter.friendlyError(response.statusCode, response.body));
     }
 
     final data = jsonDecode(response.body);
@@ -260,12 +252,12 @@ Respond ONLY with a valid JSON object (no markdown, no preamble):
       ],
     });
 
-    final response = await http
-        .post(Uri.parse(_apiUrl), headers: _headers, body: body)
+    final response = await GeminiAdapter.post(body)
         .timeout(const Duration(seconds: 45));
 
     if (response.statusCode != 200) {
-      throw AiException('API error ${response.statusCode}: ${response.body}');
+      throw AiException(
+          GeminiAdapter.friendlyError(response.statusCode, response.body));
     }
 
     final data = jsonDecode(response.body);
@@ -354,12 +346,12 @@ Respond ONLY with a valid JSON object (no markdown, no preamble):
       ],
     });
 
-    final response = await http
-        .post(Uri.parse(_apiUrl), headers: _headers, body: body)
+    final response = await GeminiAdapter.post(body)
         .timeout(const Duration(seconds: 45));
 
     if (response.statusCode != 200) {
-      throw AiException('API error ${response.statusCode}: ${response.body}');
+      throw AiException(
+          GeminiAdapter.friendlyError(response.statusCode, response.body));
     }
 
     final data = jsonDecode(response.body);

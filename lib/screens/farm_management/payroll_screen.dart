@@ -618,6 +618,7 @@ class _PayrollPreviewCard extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: onPay,
                   style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(0, 36),
                     backgroundColor: AppColors.success,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(

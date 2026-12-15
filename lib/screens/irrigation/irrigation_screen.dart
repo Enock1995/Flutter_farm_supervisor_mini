@@ -114,7 +114,7 @@ class _IrrigationScreenState extends State<IrrigationScreen>
                   : const _PremiumLockTab(
                       feature: 'AI Irrigation Schedule',
                       description:
-                          'Claude AI analyses your crops, growth stages and '
+                          'AI analyses your crops, growth stages and '
                           'weather forecast to generate an optimised 7-day '
                           'irrigation plan for every plot on your farm.',
                     ),
@@ -213,7 +213,7 @@ class _AiScheduleTab extends StatelessWidget {
           children: [
             const CircularProgressIndicator(color: _iBlue),
             const SizedBox(height: 20),
-            Text('Claude AI is generating your irrigation plan...',
+            Text('AI is generating your irrigation plan...',
                 style: AppTextStyles.body
                     .copyWith(color: AppColors.textSecondary)),
             const SizedBox(height: 8),
@@ -238,7 +238,7 @@ class _AiScheduleTab extends StatelessWidget {
                 textAlign: TextAlign.center),
             const SizedBox(height: 10),
             Text(
-              'Claude AI will analyse all your active plots, their crops, '
+              'AI will analyse all your active plots, their crops, '
               'growth stages and this week\'s weather forecast to generate '
               'a personalised irrigation plan.',
               textAlign: TextAlign.center,

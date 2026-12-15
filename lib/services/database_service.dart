@@ -41,7 +41,7 @@ class DatabaseService {
     final String dbPath = await _resolveDbPath();
     return await openDatabase(
       dbPath,
-      version: 12,
+      version: 13,
       onCreate: _createTables,
       onUpgrade: _onUpgrade,
     );
@@ -251,6 +251,84 @@ class DatabaseService {
       )
     ''');
 
+    // Disease Reports table
+await db.execute('''
+  CREATE TABLE IF NOT EXISTS disease_reports(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    farmer_id TEXT NOT NULL,
+    farmer_name TEXT NOT NULL,
+    farmer_phone TEXT NOT NULL,
+    animal_type TEXT NOT NULL,
+    animal_count INTEGER NOT NULL,
+    symptoms TEXT NOT NULL,
+    duration TEXT NOT NULL,
+    severity_level TEXT NOT NULL,
+    is_contagious INTEGER DEFAULT 0,
+    has_deaths INTEGER DEFAULT 0,
+    location TEXT,
+    district TEXT NOT NULL,
+    province TEXT NOT NULL,
+    additional_notes TEXT,
+    status TEXT DEFAULT 'pending',
+    vet_response TEXT,
+    responded_by TEXT,
+    created_at TEXT NOT NULL
+  )
+''');
+
+// Vaccination Records table
+await db.execute('''
+  CREATE TABLE IF NOT EXISTS vaccination_records(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    farmer_id TEXT NOT NULL,
+    farmer_name TEXT NOT NULL,
+    animal_type TEXT NOT NULL,
+    animal_id TEXT,
+    animal_count INTEGER NOT NULL,
+    vaccine_name TEXT NOT NULL,
+    scheduled_date TEXT NOT NULL,
+    vaccinated_date TEXT,
+    status TEXT DEFAULT 'scheduled',
+    notes TEXT,
+    district TEXT NOT NULL,
+    vaccinated_by TEXT,
+    created_at TEXT NOT NULL
+  )
+''');
+
+// Animal Health Records table
+await db.execute('''
+  CREATE TABLE IF NOT EXISTS animal_health_records(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    farmer_id TEXT NOT NULL,
+    animal_type TEXT NOT NULL,
+    animal_id TEXT NOT NULL,
+    breed TEXT NOT NULL,
+    gender TEXT NOT NULL,
+    date_of_birth TEXT NOT NULL,
+    weight REAL NOT NULL,
+    location TEXT NOT NULL,
+    health_status TEXT DEFAULT 'healthy',
+    current_condition TEXT,
+    last_updated TEXT NOT NULL
+  )
+''');
+
+// Treatment Records table
+await db.execute('''
+  CREATE TABLE IF NOT EXISTS treatment_records(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    animal_record_id INTEGER NOT NULL,
+    treatment_type TEXT NOT NULL,
+    medication TEXT,
+    dosage TEXT,
+    date_administered TEXT NOT NULL,
+    administered_by TEXT,
+    notes TEXT,
+    FOREIGN KEY(animal_record_id) REFERENCES animal_health_records(id) ON DELETE CASCADE
+  )
+''');
+
     await db.execute('''
       CREATE TABLE IF NOT EXISTS role_notifications (
         id TEXT PRIMARY KEY,
@@ -339,6 +417,92 @@ class DatabaseService {
     if (oldVersion < 12) {
       await VetDatabaseService.createTables(db);
     }
+
+    if (oldVersion < 13) {
+      // Safety: if an older-schema animal_health_records table exists (it has
+      // an age_months column), move it aside so the new schema is created.
+      final ahrCols =
+          await db.rawQuery('PRAGMA table_info(animal_health_records)');
+      if (ahrCols.any((c) => c['name'] == 'age_months')) {
+        await db.execute(
+            'DROP TABLE IF EXISTS old_animal_health_records_backup');
+        await db.execute(
+            'ALTER TABLE animal_health_records RENAME TO old_animal_health_records_backup');
+      }
+  await db.execute('''
+    CREATE TABLE IF NOT EXISTS disease_reports(
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      farmer_id TEXT NOT NULL,
+      farmer_name TEXT NOT NULL,
+      farmer_phone TEXT NOT NULL,
+      animal_type TEXT NOT NULL,
+      animal_count INTEGER NOT NULL,
+      symptoms TEXT NOT NULL,
+      duration TEXT NOT NULL,
+      severity_level TEXT NOT NULL,
+      is_contagious INTEGER DEFAULT 0,
+      has_deaths INTEGER DEFAULT 0,
+      location TEXT,
+      district TEXT NOT NULL,
+      province TEXT NOT NULL,
+      additional_notes TEXT,
+      status TEXT DEFAULT 'pending',
+      vet_response TEXT,
+      responded_by TEXT,
+      created_at TEXT NOT NULL
+    )
+  ''');
+
+  await db.execute('''
+    CREATE TABLE IF NOT EXISTS vaccination_records(
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      farmer_id TEXT NOT NULL,
+      farmer_name TEXT NOT NULL,
+      animal_type TEXT NOT NULL,
+      animal_id TEXT,
+      animal_count INTEGER NOT NULL,
+      vaccine_name TEXT NOT NULL,
+      scheduled_date TEXT NOT NULL,
+      vaccinated_date TEXT,
+      status TEXT DEFAULT 'scheduled',
+      notes TEXT,
+      district TEXT NOT NULL,
+      vaccinated_by TEXT,
+      created_at TEXT NOT NULL
+    )
+  ''');
+
+  await db.execute('''
+    CREATE TABLE IF NOT EXISTS animal_health_records(
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      farmer_id TEXT NOT NULL,
+      animal_type TEXT NOT NULL,
+      animal_id TEXT NOT NULL,
+      breed TEXT NOT NULL,
+      gender TEXT NOT NULL,
+      date_of_birth TEXT NOT NULL,
+      weight REAL NOT NULL,
+      location TEXT NOT NULL,
+      health_status TEXT DEFAULT 'healthy',
+      current_condition TEXT,
+      last_updated TEXT NOT NULL
+    )
+  ''');
+
+  await db.execute('''
+    CREATE TABLE IF NOT EXISTS treatment_records(
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      animal_record_id INTEGER NOT NULL,
+      treatment_type TEXT NOT NULL,
+      medication TEXT,
+      dosage TEXT,
+      date_administered TEXT NOT NULL,
+      administered_by TEXT,
+      notes TEXT,
+      FOREIGN KEY(animal_record_id) REFERENCES animal_health_records(id) ON DELETE CASCADE
+    )
+  ''');
+}
   }
 
   // ── USER OPERATIONS ───────────────────────────────────────────────────────
@@ -434,6 +598,32 @@ class DatabaseService {
       where: 'user_id = ?',
       whereArgs: [userId],
     );
+  }
+
+  /// Permanently removes every row belonging to [userId] from every table
+  /// that has a user_id column (the users row included).
+  Future<void> deleteAllUserData(String userId) async {
+    final db = await database;
+    final tables = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' "
+        "AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'android_%'");
+    await db.transaction((txn) async {
+      for (final t in tables) {
+        final name = t['name'] as String;
+        final cols = await txn.rawQuery('PRAGMA table_info("$name")');
+        if (cols.any((c) => c['name'] == 'user_id')) {
+          await txn.delete(name, where: 'user_id = ?', whereArgs: [userId]);
+        }
+      }
+    });
+  }
+
+  /// True if any account already holds the national admin role.
+  Future<bool> hasNationalAdmin() async {
+    final db = await database;
+    final rows = await db.rawQuery(
+        "SELECT 1 FROM users WHERE lower(trim(role)) IN ('national_admin','admin') LIMIT 1");
+    return rows.isNotEmpty;
   }
 
   Future<void> deleteUser(String userId) async {

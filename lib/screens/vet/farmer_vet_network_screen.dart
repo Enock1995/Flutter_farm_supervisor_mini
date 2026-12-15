@@ -9,6 +9,9 @@ import '../../constants/app_theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../models/vet_model.dart';
 import '../../services/vet_database_service.dart';
+import 'disease_report_screen.dart';
+import 'vaccination_schedule_screen.dart';
+import 'animal_health_records_screen.dart';
 
 class FarmerVetNetworkScreen extends StatefulWidget {
   const FarmerVetNetworkScreen({super.key});
@@ -20,6 +23,7 @@ class FarmerVetNetworkScreen extends StatefulWidget {
 class _FarmerVetNetworkScreenState extends State<FarmerVetNetworkScreen> {
   List<VetProfile> _vetsInMyArea = [];
   List<VetKnowledgePost> _urgentAlerts = [];
+  VetProfile? _myVetProfile; // Check if current user is a vet
   bool _loading = true;
 
   @override
@@ -33,6 +37,9 @@ class _FarmerVetNetworkScreenState extends State<FarmerVetNetworkScreen> {
       final user = context.read<AuthProvider>().user;
       if (user == null) return;
 
+      // Check if current user is a verified vet officer
+      final myProfile = await VetDatabaseService.getProfileByUserId(user.userId);
+
       // Load vets in farmer's district
       final vets = await VetDatabaseService.getVerifiedVetsByDistrict(user.district);
       
@@ -41,6 +48,7 @@ class _FarmerVetNetworkScreenState extends State<FarmerVetNetworkScreen> {
 
       if (mounted) {
         setState(() {
+          _myVetProfile = myProfile;
           _vetsInMyArea = vets;
           _urgentAlerts = alerts;
           _loading = false;
@@ -77,8 +85,8 @@ class _FarmerVetNetworkScreenState extends State<FarmerVetNetworkScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // Welcome banner
-                  _buildWelcomeBanner(user?.fullName ?? 'Farmer'),
+                  // Welcome banner (different for vets vs farmers)
+                  _buildWelcomeBanner(user?.fullName ?? 'User'),
 
                   const SizedBox(height: 20),
 
@@ -107,36 +115,115 @@ class _FarmerVetNetworkScreenState extends State<FarmerVetNetworkScreen> {
   }
 
   Widget _buildWelcomeBanner(String name) {
+    final isVet = _myVetProfile != null && _myVetProfile!.status == 'approved';
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF2E7D32), Color(0xFF388E3C)],
+        gradient: LinearGradient(
+          colors: isVet 
+              ? [const Color(0xFF1B5E20), const Color(0xFF2E7D32)] // Darker green for vets
+              : [const Color(0xFF2E7D32), const Color(0xFF388E3C)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(16),
+        boxShadow: isVet
+            ? [
+                BoxShadow(
+                  color: const Color(0xFF2E7D32).withOpacity(0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.medical_services, color: Colors.white, size: 32),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  isVet ? Icons.verified_user : Icons.medical_services,
+                  color: Colors.white,
+                  size: 32,
+                ),
+              ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  'Hello, $name!',
-                  style: AppTextStyles.heading3.copyWith(color: Colors.white),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isVet ? 'Dr. $name' : 'Hello, $name!',
+                      style: AppTextStyles.heading3.copyWith(color: Colors.white),
+                    ),
+                    if (isVet) ...[
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.25),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.white.withOpacity(0.5)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.verified, color: Colors.white, size: 14),
+                            const SizedBox(width: 4),
+                            Text(
+                              'VERIFIED VETERINARY OFFICER',
+                              style: AppTextStyles.caption.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
           Text(
-            'Connect with professional veterinary officers in your area for expert animal health care.',
+            isVet
+                ? 'Connect with fellow veterinary professionals and farmers in your service area.'
+                : 'Connect with professional veterinary officers in your area for expert animal health care.',
             style: AppTextStyles.body.copyWith(color: Colors.white.withOpacity(0.9)),
           ),
+          if (isVet) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.location_on, color: Colors.white, size: 16),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Service Area: ${_myVetProfile!.district}, ${_myVetProfile!.wards}',
+                      style: AppTextStyles.bodySmall.copyWith(color: Colors.white),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -245,9 +332,12 @@ class _FarmerVetNetworkScreenState extends State<FarmerVetNetworkScreen> {
               title: 'Report Issue',
               subtitle: 'Sick animal?',
               color: Colors.red,
-              onTap: () {
-                _showComingSoon('Disease Reporting');
-              },
+             onTap: () {
+  Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => const DiseaseReportScreen()),
+  );
+},
             ),
             _buildActionCard(
               icon: Icons.phone_in_talk,
@@ -465,14 +555,24 @@ class _FarmerVetNetworkScreenState extends State<FarmerVetNetworkScreen> {
           icon: Icons.vaccines,
           title: 'Vaccination Schedule',
           subtitle: 'Track animal vaccinations',
-          onTap: () => _showComingSoon('Vaccination Schedule'),
+          onTap: () {
+  Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => const VaccinationScheduleScreen()),
+  );
+},
         ),
         const SizedBox(height: 8),
         _buildResourceCard(
           icon: Icons.health_and_safety,
           title: 'Animal Health Records',
           subtitle: 'View health history',
-          onTap: () => _showComingSoon('Health Records'),
+          onTap: () {
+  Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => const AnimalHealthRecordsScreen()),
+  );
+},
         ),
       ],
     );
@@ -556,8 +656,10 @@ class _FarmerVetNetworkScreenState extends State<FarmerVetNetworkScreen> {
       builder: (ctx) => AlertDialog(
         title: const Text('Emergency Contacts'),
         content: const Text(
-          'Emergency Vet Hotline:\n0800 VET HELP\n\n'
-          'Zimbabwe Veterinary Association:\n+263 4 123 456',
+          'Suspected notifiable disease (e.g. anthrax, foot and mouth)?\n'
+          'Report it immediately to your nearest District Veterinary Office '
+          '(Department of Veterinary Services).\n\n'
+          'Keep sick animals isolated until help arrives.',
         ),
         actions: [
           TextButton(

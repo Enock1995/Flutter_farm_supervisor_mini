@@ -62,7 +62,8 @@ class _ForgotPasswordScreenState
 
     if (question == null || question.isEmpty) {
       _showError(
-          'No account found with that phone number, or no security question was set.');
+          'No account found with that phone number, or that account has no security question. '
+          'Accounts without one can set it under Profile while logged in.');
       return;
     }
     setState(() {
@@ -156,9 +157,15 @@ class _ForgotPasswordScreenState
             _buildStepIndicator(),
             const SizedBox(height: 28),
 
-            if (_step == 1) _buildStep1(),
-            if (_step == 2) _buildStep2(),
-            if (_step == 3) _buildStep3(),
+            // Distinct keys force Flutter to build a fresh text field on every
+            // step. Without them the phone field's number-only keyboard was
+            // being reused for the security answer.
+            if (_step == 1)
+              KeyedSubtree(key: const ValueKey('fp-step-1'), child: _buildStep1()),
+            if (_step == 2)
+              KeyedSubtree(key: const ValueKey('fp-step-2'), child: _buildStep2()),
+            if (_step == 3)
+              KeyedSubtree(key: const ValueKey('fp-step-3'), child: _buildStep3()),
           ],
         ),
       ),
@@ -285,7 +292,9 @@ class _ForgotPasswordScreenState
         const SizedBox(height: 20),
 
         CustomTextField(
+          key: const ValueKey('fp-answer-field'),
           controller: _answerController,
+          keyboardType: TextInputType.text,
           label: 'Your Answer',
           hint: 'Type your answer',
           prefixIcon: Icons.lock_person_outlined,

@@ -29,6 +29,9 @@ import 'screens/weather/weather_screen.dart';
 import 'screens/finances/finance_screen.dart';
 import 'screens/horticulture/horticulture_screen.dart';
 import 'screens/knowledge_base/knowledge_base_screen.dart';
+import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'config/feature_flags.dart';
+import 'widgets/update_checker.dart';
 import 'screens/paywall/paywall_screen.dart';
 import 'screens/paywall/payment_success_screen.dart';
 import 'screens/market/market_prices_screen.dart';
@@ -79,6 +82,10 @@ import 'screens/vet/farmer_vet_network_screen.dart';
 import 'screens/vet/vet_dashboard_screen.dart';
 import 'screens/vet/vet_knowledge_posts_screen.dart';
 import 'screens/vet/vet_qa_screens.dart';
+import 'screens/vet/knowledge_post_screen.dart';
+import 'screens/vet/disease_report_screen.dart';
+import 'screens/vet/vaccination_schedule_screen.dart';
+import 'screens/vet/animal_health_records_screen.dart';
 // ── Admin ────────────────────────────────────────────────
 import 'screens/admin/admin_panel_screen.dart';
 import 'screens/debug/debug_screen.dart';
@@ -147,14 +154,15 @@ class AgricAssistApp extends StatelessWidget {
           '/payment-success':  (context) => const PaymentSuccessScreen(),
 
           // ── Core (base subscription gate) ────────────
-          '/dashboard':        (context) => const _SubscriptionGate(child: DashboardScreen()),
+          '/dashboard':        (context) => const _SubscriptionGate(child: UpdateChecker(child: DashboardScreen())),
           '/crops':            (context) => const _SubscriptionGate(child: CropManagementScreen()),
           '/livestock':        (context) => const _SubscriptionGate(child: LivestockScreen()),
           '/weather':          (context) => const _SubscriptionGate(child: WeatherScreen()),
           '/finances':         (context) => const _SubscriptionGate(child: FinanceScreen()),
           '/horticulture':     (context) => const _SubscriptionGate(child: HorticultureScreen()),
           '/knowledge-base':   (context) => const _SubscriptionGate(child: KnowledgeBaseScreen()),
-          '/market':           (context) => const _SubscriptionGate(child: MarketPricesScreen()),
+          if (FeatureFlags.showMarketPrices)
+            '/market':         (context) => const _SubscriptionGate(child: MarketPricesScreen()),
           '/news':             (context) => const _SubscriptionGate(child: AgriNewsScreen()),
           '/labour':           (context) => const _SubscriptionGate(child: LabourTrackerScreen()),
           '/calendar':         (context) => const _SubscriptionGate(child: FarmCalendarScreen()),
@@ -186,6 +194,7 @@ class AgricAssistApp extends StatelessWidget {
           '/multi-farm':         (context) => _PremiumGate(child: MultiFarmScreen()),
 
           // ── AGRITEX Mudhumeni Network ─────────────────
+          if (FeatureFlags.showMudhumeniNetwork) ...{
           '/mudhumeni-registration': (context) => const _PremiumGate(child: MudhumeniRegistrationScreen()),
           '/area-management':        (context) => const _PremiumGate(child: _AuthorityGate(child: AreaManagementScreen())),
           '/knowledge-posts':        (context) => const _PremiumGate(child: KnowledgePostsScreen()),
@@ -195,17 +204,25 @@ class AgricAssistApp extends StatelessWidget {
           '/field-visits':           (context) => const _PremiumGate(child: FieldVisitsScreen()),
           '/seasonal-calendar':      (context) => const _PremiumGate(child: SeasonalCalendarScreen()),
           '/problem-heatmap':        (context) => const _PremiumGate(child: ProblemHeatmapScreen()),
+          },
 
           // ── Veterinary Services ───────────────────────
-          '/vet-registration':      (context) => const _PremiumGate(child: VetRegistrationScreen()),
-          '/vet-network':           (context) => const _PremiumGate(child: FarmerVetNetworkScreen()),
-          '/vet-dashboard':         (context) => const _PremiumGate(child: VetDashboardScreen()),
-          '/vet-knowledge':         (context) => const _PremiumGate(child: VetKnowledgePostsScreen()),
-          '/vet-qa':                (context) => const _PremiumGate(child: VetQaScreens()),
+          if (FeatureFlags.showVetServices) ...{
+          '/vet-registration':       (context) => const _PremiumGate(child: VetRegistrationScreen()),
+          '/vet-network':            (context) => const _PremiumGate(child: FarmerVetNetworkScreen()),
+          '/vet-dashboard':          (context) => const _PremiumGate(child: VetDashboardScreen()),
+          '/vet-knowledge':          (context) => const _PremiumGate(child: VetKnowledgePostsScreen()),
+          '/vet-qa':                 (context) => const _PremiumGate(child: VetQaScreens()),
+          '/vet-knowledge-post':     (context) => const _PremiumGate(child: KnowledgePostScreen()),
+          '/disease-report':         (context) => const _PremiumGate(child: DiseaseReportScreen()),
+          '/vaccination-schedule':   (context) => const _PremiumGate(child: VaccinationScheduleScreen()),
+          '/animal-health-records':  (context) => const _PremiumGate(child: AnimalHealthRecordsScreen()),
+          },
 
           // ── Admin panel (hierarchy-aware) ─────────────
           '/admin-panel':            (context) => _AdminGate(child: AdminPanelScreen()),
-          '/debug':                  (context) => const DebugScreen(),
+          if (!kReleaseMode)
+            '/debug':                (context) => const DebugScreen(),
         },
         onUnknownRoute: (settings) => MaterialPageRoute(
           builder: (_) => const LoginScreen(),

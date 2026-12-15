@@ -147,7 +147,7 @@ class _WeatherScreenState extends State<WeatherScreen>
                               : const _PremiumLockTab(
                                   feature: 'AI Farm Plan',
                                   description:
-                                      'Claude AI analyses your weather data and generates a '
+                                      'AI analyses your weather data and generates a '
                                       'personalised 7-day farming action plan with spray windows, '
                                       'disease risk and daily priorities.',
                                 ),
@@ -609,7 +609,7 @@ class _AiAdvisoryTab extends StatelessWidget {
           children: [
             const CircularProgressIndicator(color: Color(0xFF7B2D8B)),
             const SizedBox(height: 20),
-            Text('Claude AI is analysing your weather data...',
+            Text('AI is analysing your weather data...',
                 style: AppTextStyles.body
                     .copyWith(color: AppColors.textSecondary)),
             const SizedBox(height: 8),
@@ -634,7 +634,7 @@ class _AiAdvisoryTab extends StatelessWidget {
                   style: AppTextStyles.heading2),
               const SizedBox(height: 10),
               Text(
-                'Claude AI will analyse your current weather and 5-day forecast '
+                'AI will analyse your current weather and 5-day forecast '
                 'to generate a personalised farming action plan — spray windows, '
                 'disease risk, irrigation advice and daily priorities.',
                 textAlign: TextAlign.center,

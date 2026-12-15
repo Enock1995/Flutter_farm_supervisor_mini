@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
 import '../services/database_service.dart';
-import '../config/app_config.dart';
+import '../config/admin_bootstrap.dart';
 
 enum AuthStatus {
   initial,
@@ -36,12 +36,9 @@ class AuthProvider extends ChangeNotifier {
   bool get isMudhumeni      => _user?.isMudhumeni ?? false;
   bool get isDistrictAdmin  => _user?.isDistrictAdmin ?? false;
   bool get isProvincialAdmin => _user?.isProvincialAdmin ?? false;
-  bool get isNationalAdmin  {
-    if (_user == null) return false;
-    if (_user!.isNationalAdmin) return true;
-    // Fallback: hardcoded phone (legacy 'admin' role also maps here)
-    return _user!.phone == AppConfig.adminPhoneNumber;
-  }
+  // Role comes from the stored account only (legacy 'admin' maps to
+  // national_admin in UserModel). No hardcoded phone numbers.
+  bool get isNationalAdmin => _user?.isNationalAdmin ?? false;
 
   // isAdmin = any admin level (district, provincial, national)
   bool get isAdmin => isDistrictAdmin || isProvincialAdmin || isNationalAdmin;
@@ -106,6 +103,7 @@ class AuthProvider extends ChangeNotifier {
     );
     if (result.isSuccess) {
       _user = result.user;
+      await _maybeBootstrapNationalAdmin();
       _status = AuthStatus.authenticated;
       _errorMessage = null;
     } else {
@@ -127,6 +125,7 @@ class AuthProvider extends ChangeNotifier {
     final result = await _authService.login(phone: phone, password: password);
     if (result.isSuccess) {
       _user = result.user;
+      await _maybeBootstrapNationalAdmin();
       _status = AuthStatus.authenticated;
       _errorMessage = null;
       await _loadNotifications();
@@ -182,6 +181,11 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> resetPassword(String phone, String newPassword) async =>
       await _authService.resetPassword(phone, newPassword);
 
+  Future<bool> setSecurityQuestion(String phone, String currentPassword,
+          String question, String answer) async =>
+      await _authService.setSecurityQuestion(
+          phone, currentPassword, question, answer);
+
   // ---------------------------------------------------------------------------
   // PROFILE UPDATES
   // ---------------------------------------------------------------------------
@@ -207,17 +211,12 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> deleteAccount() async {
-    final db = await _authService.getDatabase();
-    final userId = _user!.userId;
-    for (final table in [
-      'users', 'farm_profiles', 'crops', 'livestock',
-      'finance_records', 'labour_sessions', 'irrigation_setups',
-      'irrigation_logs', 'soil_records', 'farm_alerts', 'saved_calculations'
-    ]) {
-      try {
-        await db.delete(table, where: 'user_id = ?', whereArgs: [userId]);
-      } catch (_) {}
-    }
+    final userId = _user?.userId;
+    if (userId == null) return;
+    // Removes the account and every record tied to it, in every table.
+    await DatabaseService().deleteAllUserData(userId);
+    await _authService.logout(); // clears the saved login session
+    _pendingNotifications = [];
     _user = null;
     _status = AuthStatus.unauthenticated;
     notifyListeners();
@@ -227,17 +226,41 @@ class AuthProvider extends ChangeNotifier {
   // ROLE MANAGEMENT
   // ---------------------------------------------------------------------------
 
-  /// Update a user's role. Called by admin panel after appoint/demote actions.
-  Future<void> updateUserRole(String userId, String newRole) async {
+  /// Promotes the logged-in user to national_admin ONLY when this build was
+  /// made with ADMIN_BOOTSTRAP_PHONE, the number matches, and no national
+  /// admin exists yet on this device. Inert in normal (Play Store) builds.
+  Future<void> _maybeBootstrapNationalAdmin() async {
+    final u = _user;
+    if (u == null || u.isNationalAdmin) return;
+    if (!AdminBootstrap.matches(u.phone)) return;
     try {
-      await DatabaseService().updateUserRole(userId, newRole);
-      // Refresh current user if it's them
-      if (_user?.userId == userId) {
-        _user = _user!.copyWith(role: newRole);
-        notifyListeners();
-      }
+      final db = DatabaseService();
+      if (await db.hasNationalAdmin()) return;
+      await db.updateUserRole(u.userId, 'national_admin');
+      _user = u.copyWith(role: 'national_admin');
+    } catch (e) {
+      debugPrint('AuthProvider bootstrap error: $e');
+    }
+  }
+
+  /// Update a user's role. Returns false when not permitted.
+  /// Rules: only admins change roles; nobody can be made national_admin from
+  /// inside the app (single top-level admin); only the national admin can
+  /// appoint provincial or district admins; nobody changes their own role.
+  Future<bool> updateUserRole(String userId, String newRole) async {
+    final actor = _user;
+    if (actor == null || !actor.isAdmin) return false;
+    final role = newRole.toLowerCase().trim();
+    if (role == 'national_admin' || role == 'admin') return false;
+    if (actor.userId == userId) return false;
+    final isAdminRole = role == 'provincial_admin' || role == 'district_admin';
+    if (isAdminRole && !actor.isNationalAdmin) return false;
+    try {
+      await DatabaseService().updateUserRole(userId, role);
+      return true;
     } catch (e) {
       debugPrint('AuthProvider.updateUserRole error: $e');
+      return false;
     }
   }
 

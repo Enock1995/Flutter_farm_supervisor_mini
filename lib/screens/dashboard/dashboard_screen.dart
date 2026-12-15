@@ -2,12 +2,14 @@
 // Developed by Sir Enocks Cor Technologies
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:provider/provider.dart';
 import '../../constants/app_theme.dart';
 import '../../constants/zimbabwe_districts.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/farm_profile_provider.dart';
 import '../../providers/connectivity_provider.dart';
+import '../../config/feature_flags.dart';
 import '../../services/subscription_service.dart';
 import '../profile/profile_screen.dart';
 
@@ -45,12 +47,13 @@ class _DashboardScreenState
       appBar: AppBar(
         title: const Text(AppConstants.appName),
         actions: [
-          // ── TEMP DEBUG BUTTON — remove before release ──
-          IconButton(
-            icon: const Icon(Icons.bug_report, color: Colors.red),
-            tooltip: 'Debug',
-            onPressed: () => Navigator.pushNamed(context, '/debug'),
-          ),
+          // Debug button: never present in release builds.
+          if (!kReleaseMode)
+            IconButton(
+              icon: const Icon(Icons.bug_report, color: Colors.red),
+              tooltip: 'Debug',
+              onPressed: () => Navigator.pushNamed(context, '/debug'),
+            ),
           IconButton(
             icon: const Icon(Icons.person_outline),
             tooltip: 'My Profile',
@@ -97,7 +100,8 @@ class _DashboardScreenState
                   const SizedBox(height: 16),
 
                   // ── Trial banner ──────────────────────
-                  if (!user.isSubscribed &&
+                  if (!FeatureFlags.freeMode &&
+                      !user.isSubscribed &&
                       SubscriptionService.isTrialActive(user)) ...[
                     _TrialCard(user: user),
                     const SizedBox(height: 16),
@@ -128,30 +132,36 @@ class _DashboardScreenState
                   _PremiumModuleGrid(modules: _aiModules),
                   const SizedBox(height: 24),
 
-                  _PremiumSectionHeader(
-                    icon: '🩺',
-                    title: 'Veterinary Services',
-                    subtitle: 'Connect with animal health experts',
-                  ),
-                  const SizedBox(height: 12),
-                  _PremiumModuleGrid(modules: _vetModules),
-                  const SizedBox(height: 24),
+                  if (FeatureFlags.showVetServices) ...[
+                    _PremiumSectionHeader(
+                      icon: '🩺',
+                      title: 'Veterinary Services',
+                      subtitle: 'Connect with animal health experts',
+                    ),
+                    const SizedBox(height: 12),
+                    _PremiumModuleGrid(modules: _vetModules),
+                    const SizedBox(height: 24),
+                  ],
 
-                  _PremiumSectionHeader(
-                    icon: '🌿',
-                    title: 'AGRITEX Mudhumeni Network',
-                    subtitle: 'Extension officer knowledge network',
-                  ),
-                  const SizedBox(height: 12),
-                  _PremiumModuleGrid(modules: _agritexModules),
-                  const SizedBox(height: 24),
+                  if (FeatureFlags.showMudhumeniNetwork) ...[
+                    _PremiumSectionHeader(
+                      icon: '🌿',
+                      title: 'AGRITEX Mudhumeni Network',
+                      subtitle: 'Extension officer knowledge network',
+                    ),
+                    const SizedBox(height: 12),
+                    _PremiumModuleGrid(modules: _agritexModules),
+                    const SizedBox(height: 24),
+                  ],
 
                   // ── Admin section (only visible to admin) ─────────
                   if (auth.isAdmin) ...[
                     _PremiumSectionHeader(
                       icon: '🛡️',
                       title: 'Administration',
-                      subtitle: 'Manage Mudhumeni officer approvals',
+                      subtitle: FeatureFlags.showMudhumeniNetwork
+                          ? 'Manage Mudhumeni officer approvals'
+                          : 'Manage users and admin roles',
                     ),
                     const SizedBox(height: 12),
                     _PremiumModuleGrid(modules: _adminModules),
@@ -346,7 +356,7 @@ class _OfflineBanner extends StatelessWidget {
           Expanded(
             child: Text(
               'You are offline. All data saved locally '
-              '— reconnect for live weather and market prices.',
+              '— reconnect for live weather.',
               style: AppTextStyles.bodySmall
                   .copyWith(color: AppColors.warning),
             ),
@@ -720,24 +730,26 @@ class _PremiumSectionHeader extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF7B2D8B)
-                          .withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                          color: const Color(0xFF7B2D8B)
-                              .withOpacity(0.3)),
+                  if (!FeatureFlags.freeMode) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF7B2D8B)
+                            .withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                            color: const Color(0xFF7B2D8B)
+                                .withOpacity(0.3)),
+                      ),
+                      child: const Text('👑 Premium',
+                          style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF7B2D8B))),
                     ),
-                    child: const Text('👑 Premium',
-                        style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF7B2D8B))),
-                  ),
+                  ],
                 ],
               ),
               Text(subtitle,
@@ -786,13 +798,14 @@ class _ModuleGrid extends StatelessWidget {
         'route': '/weather',
         'ready': true,
       },
-      {
-        'icon': Icons.storefront_outlined,
-        'label': 'Market\nPrices',
-        'color': AppColors.earth,
-        'route': '/market',
-        'ready': true,
-      },
+      if (FeatureFlags.showMarketPrices)
+        {
+          'icon': Icons.storefront_outlined,
+          'label': 'Market\nPrices',
+          'color': AppColors.earth,
+          'route': '/market',
+          'ready': true,
+        },
       {
         'icon': Icons.newspaper_outlined,
         'label': 'Agri News',

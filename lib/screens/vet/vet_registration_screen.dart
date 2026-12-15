@@ -2,14 +2,11 @@
 // Developed by Sir Enocks Cor Technologies
 // Veterinary Officer Registration Screen
 
-import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:path/path.dart' as p;
 
 import '../../constants/app_theme.dart';
+import '../../constants/zimbabwe_districts.dart';
 import '../../providers/auth_provider.dart';
 import '../../models/vet_model.dart';
 import '../../services/vet_database_service.dart';
@@ -29,18 +26,16 @@ class _VetRegistrationScreenState extends State<VetRegistrationScreen> {
   // Controllers
   final _regNumberCtrl = TextEditingController();
   final _qualificationCtrl = TextEditingController();
-  final _experienceCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
+  final _customWardCtrl = TextEditingController();
+  final _customDistrictCtrl = TextEditingController();
   
   // Dropdowns
   String _specialization = 'general';
   String _selectedProvince = 'Harare';
-  String _selectedDistrict = 'Harare';
+  String? _selectedDistrict;
   List<String> _selectedWards = [];
-  
-  // Photos
-  File? _idPhoto;
-  File? _certificatePhoto;
+  bool _isCustomDistrict = false;
   
   bool _isSubmitting = false;
 
@@ -52,59 +47,56 @@ class _VetRegistrationScreenState extends State<VetRegistrationScreen> {
     ('smallAnimals', 'Small Animals'),
   ];
 
-  static const _provinces = [
-    'Harare', 'Bulawayo', 'Manicaland', 'Mashonaland Central',
-    'Mashonaland East', 'Mashonaland West', 'Masvingo', 'Matabeleland North',
-    'Matabeleland South', 'Midlands',
-  ];
-
-  // Sample wards - in production, load from zimbabwe_districts.dart
-  final _availableWards = [
+  // Predefined wards 1-10
+  final _predefinedWards = [
     'Ward 1', 'Ward 2', 'Ward 3', 'Ward 4', 'Ward 5',
     'Ward 6', 'Ward 7', 'Ward 8', 'Ward 9', 'Ward 10',
   ];
+
+  List<String> _getProvinces() {
+    return ZimbabweDistricts.provinceDistricts.keys.toList()..sort();
+  }
+
+  List<String> _getDistrictsForProvince(String province) {
+    return ZimbabweDistricts.provinceDistricts[province] ?? [];
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize with districts for default province
+    final districts = _getDistrictsForProvince(_selectedProvince);
+    if (districts.isNotEmpty) {
+      _selectedDistrict = districts.first;
+    }
+  }
 
   @override
   void dispose() {
     _regNumberCtrl.dispose();
     _qualificationCtrl.dispose();
-    _experienceCtrl.dispose();
     _emailCtrl.dispose();
+    _customWardCtrl.dispose();
+    _customDistrictCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _pickImage(bool isIdPhoto) async {
-    final picker = ImagePicker();
-    final pickedFile = await picker.pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 1200,
-      imageQuality: 85,
-    );
-    
-    if (pickedFile != null) {
-      setState(() {
-        if (isIdPhoto) {
-          _idPhoto = File(pickedFile.path);
-        } else {
-          _certificatePhoto = File(pickedFile.path);
-        }
-      });
+  void _addCustomWard() {
+    final wardText = _customWardCtrl.text.trim();
+    if (wardText.isEmpty) {
+      _showError('Please enter a ward name');
+      return;
     }
-  }
 
-  Future<String> _saveImagePermanently(File image, String filename) async {
-    final appDir = await getApplicationDocumentsDirectory();
-    final vetDir = Directory('${appDir.path}/vet_docs');
-    if (!await vetDir.exists()) {
-      await vetDir.create(recursive: true);
+    if (_selectedWards.contains(wardText)) {
+      _showError('Ward already added');
+      return;
     }
-    
-    final timestamp = DateTime.now().millisecondsSinceEpoch;
-    final extension = p.extension(image.path);
-    final savedPath = '${vetDir.path}/${filename}_$timestamp$extension';
-    
-    await image.copy(savedPath);
-    return savedPath;
+
+    setState(() {
+      _selectedWards.add(wardText);
+      _customWardCtrl.clear();
+    });
   }
 
   Future<void> _submit() async {
@@ -118,14 +110,20 @@ class _VetRegistrationScreenState extends State<VetRegistrationScreen> {
       return;
     }
 
-    if (_idPhoto == null) {
-      _showError('Please upload your ID photo');
-      return;
-    }
-
-    if (_certificatePhoto == null) {
-      _showError('Please upload your professional certificate');
-      return;
+    // Determine final district
+    String finalDistrict;
+    if (_isCustomDistrict) {
+      finalDistrict = _customDistrictCtrl.text.trim();
+      if (finalDistrict.isEmpty) {
+        _showError('Please enter your district name');
+        return;
+      }
+    } else {
+      if (_selectedDistrict == null) {
+        _showError('Please select a district');
+        return;
+      }
+      finalDistrict = _selectedDistrict!;
     }
 
     setState(() => _isSubmitting = true);
@@ -136,10 +134,6 @@ class _VetRegistrationScreenState extends State<VetRegistrationScreen> {
         throw Exception('User not logged in');
       }
 
-      // Save images permanently
-      final idPhotoPath = await _saveImagePermanently(_idPhoto!, 'id');
-      final certPhotoPath = await _saveImagePermanently(_certificatePhoto!, 'cert');
-
       // Create vet profile
       final profile = VetProfile(
         userId: user.userId,
@@ -147,14 +141,14 @@ class _VetRegistrationScreenState extends State<VetRegistrationScreen> {
         registrationNumber: _regNumberCtrl.text.trim(),
         specialization: _specialization,
         qualification: _qualificationCtrl.text.trim(),
-        yearsExperience: int.tryParse(_experienceCtrl.text.trim()) ?? 0,
-        district: _selectedDistrict,
+        yearsExperience: 0, // Not collected anymore
+        district: finalDistrict,
         wards: _selectedWards.join(', '),
         province: _selectedProvince,
         phone: user.phone,
         email: _emailCtrl.text.trim(),
-        idPhotoPath: idPhotoPath,
-        certificatePhotoPath: certPhotoPath,
+        idPhotoPath: '', // Not required anymore
+        certificatePhotoPath: '', // Not required anymore
         status: 'pending',
         createdAt: DateTime.now().toIso8601String(),
       );
@@ -196,11 +190,14 @@ class _VetRegistrationScreenState extends State<VetRegistrationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final availableProvinces = _getProvinces();
+    final availableDistricts = _getDistrictsForProvince(_selectedProvince);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Veterinary Officer Registration'),
-        backgroundColor: Color(0xFF2E7D32),
+        backgroundColor: const Color(0xFF2E7D32),
         foregroundColor: Colors.white,
       ),
       body: SingleChildScrollView(
@@ -214,9 +211,9 @@ class _VetRegistrationScreenState extends State<VetRegistrationScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Color(0xFF2E7D32).withOpacity(0.1),
+                  color: const Color(0xFF2E7D32).withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Color(0xFF2E7D32).withOpacity(0.3)),
+                  border: Border.all(color: const Color(0xFF2E7D32).withOpacity(0.3)),
                 ),
                 child: Row(
                   children: [
@@ -227,7 +224,7 @@ class _VetRegistrationScreenState extends State<VetRegistrationScreen> {
                         'Register as a Veterinary Officer to connect with farmers '
                         'in your service area. Your application will be reviewed by admin.',
                         style: AppTextStyles.bodySmall.copyWith(
-                          color: Color(0xFF2E7D32),
+                          color: const Color(0xFF2E7D32),
                         ),
                       ),
                     ),
@@ -290,25 +287,6 @@ class _VetRegistrationScreenState extends State<VetRegistrationScreen> {
                   }
                 },
               ),
-              const SizedBox(height: 16),
-
-              CustomTextField(
-                controller: _experienceCtrl,
-                label: 'Years of Experience *',
-                hint: 'e.g., 5',
-                prefixIcon: Icons.work_outline,
-                keyboardType: TextInputType.number,
-                validator: (val) {
-                  if (val == null || val.isEmpty) {
-                    return 'Experience is required';
-                  }
-                  final years = int.tryParse(val);
-                  if (years == null || years < 0) {
-                    return 'Please enter a valid number';
-                  }
-                  return null;
-                },
-              ),
               const SizedBox(height: 24),
 
               // Service Area Section
@@ -325,7 +303,7 @@ class _VetRegistrationScreenState extends State<VetRegistrationScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                items: _provinces.map((p) {
+                items: availableProvinces.map((p) {
                   return DropdownMenuItem(
                     value: p,
                     child: Text(p),
@@ -335,28 +313,89 @@ class _VetRegistrationScreenState extends State<VetRegistrationScreen> {
                   if (val != null) {
                     setState(() {
                       _selectedProvince = val;
-                      // In production, update districts based on province
+                      // Update districts based on province
+                      final newDistricts = _getDistrictsForProvince(val);
+                      if (newDistricts.isNotEmpty) {
+                        _selectedDistrict = newDistricts.first;
+                      } else {
+                        _selectedDistrict = null;
+                      }
+                      _isCustomDistrict = false;
+                      _customDistrictCtrl.clear();
                     });
                   }
                 },
               ),
               const SizedBox(height: 16),
 
-              CustomTextField(
-                controller: TextEditingController(text: _selectedDistrict),
-                label: 'District *',
-                prefixIcon: Icons.map_outlined,
-                enabled: false,
-              ),
+              // District dropdown OR custom input
+              if (!_isCustomDistrict && availableDistricts.isNotEmpty)
+                DropdownButtonFormField<String>(
+                  value: _selectedDistrict,
+                  decoration: InputDecoration(
+                    labelText: 'District *',
+                    prefixIcon: const Icon(Icons.map_outlined),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.edit_outlined, size: 20),
+                      tooltip: 'Enter custom district',
+                      onPressed: () {
+                        setState(() {
+                          _isCustomDistrict = true;
+                        });
+                      },
+                    ),
+                  ),
+                  items: availableDistricts.map((d) {
+                    return DropdownMenuItem(
+                      value: d,
+                      child: Text(d),
+                    );
+                  }).toList(),
+                  onChanged: (val) {
+                    if (val != null) {
+                      setState(() => _selectedDistrict = val);
+                    }
+                  },
+                )
+              else
+                CustomTextField(
+                  controller: _customDistrictCtrl,
+                  label: 'District (Custom) *',
+                  hint: 'Enter your district name',
+                  prefixIcon: Icons.map_outlined,
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.list_outlined, size: 20),
+                    tooltip: 'Select from list',
+                    onPressed: availableDistricts.isEmpty
+                        ? null
+                        : () {
+                            setState(() {
+                              _isCustomDistrict = false;
+                              if (availableDistricts.isNotEmpty) {
+                                _selectedDistrict = availableDistricts.first;
+                              }
+                            });
+                          },
+                  ),
+                  validator: (val) {
+                    if (_isCustomDistrict && (val == null || val.isEmpty)) {
+                      return 'District is required';
+                    }
+                    return null;
+                  },
+                ),
               const SizedBox(height: 16),
 
-              // Wards multi-select
+              // Wards multi-select (predefined wards 1-10)
               Text('Wards You Will Serve *', style: AppTextStyles.body),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: _availableWards.map((ward) {
+                children: _predefinedWards.map((ward) {
                   final isSelected = _selectedWards.contains(ward);
                   return FilterChip(
                     label: Text(ward),
@@ -370,12 +409,67 @@ class _VetRegistrationScreenState extends State<VetRegistrationScreen> {
                         }
                       });
                     },
-                    selectedColor: Color(0xFF2E7D32).withOpacity(0.2),
-                    checkmarkColor: Color(0xFF2E7D32),
+                    selectedColor: const Color(0xFF2E7D32).withOpacity(0.2),
+                    checkmarkColor: const Color(0xFF2E7D32),
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+
+              // Custom ward input
+              Text('Add Custom Ward (e.g., Ward 36 Mberengwa)', 
+                style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary)),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: CustomTextField(
+                      controller: _customWardCtrl,
+                      label: 'Custom Ward',
+                      hint: 'e.g., Ward 36 Mberengwa',
+                      prefixIcon: Icons.add_location_outlined,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton.icon(
+                    onPressed: _addCustomWard,
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('Add'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF2E7D32),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              // Selected wards display
+              if (_selectedWards.isNotEmpty) ...[
+                Text('Selected Wards:', style: AppTextStyles.bodySmall.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                )),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _selectedWards.map((ward) {
+                    return Chip(
+                      label: Text(ward),
+                      deleteIcon: const Icon(Icons.close, size: 18),
+                      onDeleted: () {
+                        setState(() => _selectedWards.remove(ward));
+                      },
+                      backgroundColor: const Color(0xFF2E7D32).withOpacity(0.1),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 16),
+              ],
+
+              const SizedBox(height: 8),
 
               // Contact Section
               Text('Contact Information', style: AppTextStyles.heading3),
@@ -387,28 +481,6 @@ class _VetRegistrationScreenState extends State<VetRegistrationScreen> {
                 hint: 'your.email@example.com',
                 prefixIcon: Icons.email_outlined,
                 keyboardType: TextInputType.emailAddress,
-              ),
-              const SizedBox(height: 24),
-
-              // Upload Documents Section
-              Text('Upload Documents', style: AppTextStyles.heading3),
-              const SizedBox(height: 16),
-
-              // ID Photo
-              _buildPhotoUpload(
-                title: 'ID Photo *',
-                subtitle: 'Upload a clear photo of your ID',
-                photo: _idPhoto,
-                onTap: () => _pickImage(true),
-              ),
-              const SizedBox(height: 16),
-
-              // Certificate Photo
-              _buildPhotoUpload(
-                title: 'Professional Certificate *',
-                subtitle: 'Upload your veterinary certificate/license',
-                photo: _certificatePhoto,
-                onTap: () => _pickImage(false),
               ),
               const SizedBox(height: 32),
 
@@ -433,81 +505,6 @@ class _VetRegistrationScreenState extends State<VetRegistrationScreen> {
               const SizedBox(height: 40),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPhotoUpload({
-    required String title,
-    required String subtitle,
-    required File? photo,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: photo != null ? Color(0xFF2E7D32) : AppColors.divider,
-            width: 2,
-          ),
-          borderRadius: BorderRadius.circular(12),
-          color: photo != null
-              ? Color(0xFF2E7D32).withOpacity(0.05)
-              : Colors.white,
-        ),
-        child: Row(
-          children: [
-            // Preview or Icon
-            Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                color: AppColors.divider,
-              ),
-              child: photo != null
-                  ? ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.file(
-                        photo,
-                        fit: BoxFit.cover,
-                      ),
-                    )
-                  : Icon(
-                      Icons.add_photo_alternate_outlined,
-                      color: AppColors.textHint,
-                      size: 32,
-                    ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTextStyles.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    photo != null ? 'Tap to change' : subtitle,
-                    style: AppTextStyles.caption.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              photo != null ? Icons.check_circle : Icons.upload_outlined,
-              color: photo != null ? Color(0xFF2E7D32) : AppColors.textHint,
-            ),
-          ],
         ),
       ),
     );
