@@ -351,7 +351,7 @@ class OpenRouterClient extends OpenAiCompatClient {
   String get baseUrl => 'https://openrouter.ai/api/v1';
   @override
   Map<String, String> get extraHeaders => const {
-        'HTTP-Referer': 'https://www.sect.co.zw/agricassistzw',
+        'HTTP-Referer': 'https://www.sect.co.zw/projects/agricassist',
         'X-Title': 'AgricAssist ZW',
       };
 

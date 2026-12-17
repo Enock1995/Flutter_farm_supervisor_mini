@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
 import '../services/database_service.dart';
+import '../services/notification_service.dart';
 import '../config/admin_bootstrap.dart';
 
 enum AuthStatus {
@@ -141,6 +142,7 @@ class AuthProvider extends ChangeNotifier {
   // LOGOUT
   // ---------------------------------------------------------------------------
   Future<void> logout() async {
+    await NotificationService.instance.cancelAll(); // this user's reminders
     await _authService.logout();
     _user = null;
     _status = AuthStatus.unauthenticated;
@@ -198,15 +200,15 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<bool> changePassword(String current, String newPass) async {
+    final userId = _user?.userId;
+    if (userId == null) return false;
+    if (!await _authService.checkPasswordForUserId(userId, current)) {
+      return false;
+    }
+    final newHash = await _authService.hashPassword(newPass);
     final db = await _authService.getDatabase();
-    final hash = _authService.hashPassword(current);
-    final rows = await db.query('users',
-        where: 'user_id = ? AND password_hash = ?',
-        whereArgs: [_user!.userId, hash]);
-    if (rows.isEmpty) return false;
-    await db.update('users',
-        {'password_hash': _authService.hashPassword(newPass)},
-        where: 'user_id = ?', whereArgs: [_user!.userId]);
+    await db.update('users', {'password_hash': newHash},
+        where: 'user_id = ?', whereArgs: [userId]);
     return true;
   }
 
@@ -216,6 +218,7 @@ class AuthProvider extends ChangeNotifier {
     // Removes the account and every record tied to it, in every table.
     await DatabaseService().deleteAllUserData(userId);
     await _authService.logout(); // clears the saved login session
+    await NotificationService.instance.cancelAll();
     _pendingNotifications = [];
     _user = null;
     _status = AuthStatus.unauthenticated;

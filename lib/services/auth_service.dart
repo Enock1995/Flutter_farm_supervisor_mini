@@ -4,7 +4,9 @@ import 'dart:math';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show compute;
 import '../constants/app_theme.dart';
+import '../config/terms_config.dart';
 import '../constants/zimbabwe_districts.dart';
 import '../models/user_model.dart';
 import 'database_service.dart';
@@ -59,11 +61,11 @@ class AuthService {
       final userId = _generateUserId(districtCode, userNumber);
 
       // Hash password
-      final passwordHash = _hashPassword(password);
+      final passwordHash = await _newHash(password);
 
       // Hash security answer (lowercase, trimmed — not case-sensitive)
       final securityAnswerHash = securityAnswer != null
-          ? _hashPassword(_normalizeAnswer(securityAnswer))
+          ? await _newHash(_normalizeAnswer(securityAnswer))
           : null;
 
       // Build user
@@ -98,6 +100,10 @@ class AuthService {
           'password_hash': passwordHash,
           'security_question': securityQuestion,
           'security_answer_hash': securityAnswerHash,
+          // The registration screen only allows sign-up after the user ticks
+          // "I agree to the Terms and Privacy Policy".
+          'terms_version': TermsConfig.version,
+          'terms_accepted_at': now.toIso8601String(),
         },
         where: 'user_id = ?',
         whereArgs: [newUser.userId],
@@ -130,17 +136,29 @@ class AuthService {
             'Phone number not registered. Please create an account first.');
       }
 
-      final passwordHash = _hashPassword(password);
       final db = await _db.database;
       final result = await db.query(
         'users',
-        where: 'phone = ? AND password_hash = ?',
-        whereArgs: [normalizedPhone, passwordHash],
+        columns: ['password_hash'],
+        where: 'phone = ?',
+        whereArgs: [normalizedPhone],
         limit: 1,
       );
+      final stored =
+          result.isEmpty ? null : result.first['password_hash'] as String?;
 
-      if (result.isEmpty) {
+      if (!await _verify(password, stored)) {
         return LoginResult.failure('Incorrect password. Please try again.');
+      }
+
+      // Accounts created before salted hashing are upgraded on first login.
+      if (stored != null && !stored.startsWith('v2:')) {
+        await db.update(
+          'users',
+          {'password_hash': await _newHash(password)},
+          where: 'phone = ?',
+          whereArgs: [normalizedPhone],
+        );
       }
 
       _currentUser = user;
@@ -157,7 +175,7 @@ class AuthService {
   // ---------------------------------------------------------------------------
   Future<void> logout() async {
     _currentUser = null;
-    await _storage.deleteAll();
+    // Secure storage is NOT wiped here: it also holds the admin's saved AI keys.
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(AppConstants.keyIsLoggedIn, false);
     await prefs.remove(AppConstants.keyUserId);
@@ -212,22 +230,23 @@ class AuthService {
   Future<bool> verifySecurityAnswer(String phone, String answer) async {
     try {
       final normalizedPhone = _normalizePhone(phone);
-      // Accept the current normalisation (trim, lowercase, collapse spaces)
-      // and the older one (trim, lowercase) so existing accounts still work.
-      final hashes = <String>{
-        _hashPassword(_normalizeAnswer(answer)),
-        _hashPassword(answer.trim().toLowerCase()),
-      }.toList();
       final db = await _db.database;
       final rows = await db.query(
         'users',
-        columns: ['id'],
-        where:
-            'phone = ? AND security_answer_hash IN (${hashes.map((_) => '?').join(',')})',
-        whereArgs: [normalizedPhone, ...hashes],
+        columns: ['security_answer_hash'],
+        where: 'phone = ?',
+        whereArgs: [normalizedPhone],
         limit: 1,
       );
-      return rows.isNotEmpty;
+      if (rows.isEmpty) return false;
+      final stored = rows.first['security_answer_hash'] as String?;
+      if (stored == null || stored.isEmpty) return false;
+      // Accept the current normalisation (trim, lowercase, collapse spaces)
+      // and the older one (trim, lowercase) so existing accounts still work.
+      final current = _normalizeAnswer(answer);
+      if (await _verify(current, stored)) return true;
+      final older = answer.trim().toLowerCase();
+      return older != current && await _verify(older, stored);
     } catch (_) {
       return false;
     }
@@ -242,17 +261,20 @@ class AuthService {
       final db = await _db.database;
       final rows = await db.query(
         'users',
-        columns: ['id'],
-        where: 'phone = ? AND password_hash = ?',
-        whereArgs: [normalizedPhone, _hashPassword(currentPassword)],
+        columns: ['password_hash'],
+        where: 'phone = ?',
+        whereArgs: [normalizedPhone],
         limit: 1,
       );
-      if (rows.isEmpty) return false;
+      if (rows.isEmpty ||
+          !await _verify(currentPassword, rows.first['password_hash'] as String?)) {
+        return false;
+      }
       await db.update(
         'users',
         {
           'security_question': question,
-          'security_answer_hash': _hashPassword(_normalizeAnswer(answer)),
+          'security_answer_hash': await _newHash(_normalizeAnswer(answer)),
         },
         where: 'phone = ?',
         whereArgs: [normalizedPhone],
@@ -267,7 +289,7 @@ class AuthService {
   Future<bool> resetPassword(String phone, String newPassword) async {
     try {
       final normalizedPhone = _normalizePhone(phone);
-      final newHash = _hashPassword(newPassword);
+      final newHash = await _newHash(newPassword);
       final db = await _db.database;
       final count = await db.update(
         'users',
@@ -285,7 +307,20 @@ class AuthService {
   // PUBLIC HELPERS — used by AuthProvider
   // ---------------------------------------------------------------------------
 
-  String hashPassword(String password) => _hashPassword(password);
+  /// Salted, slow hash for a NEW password.
+  Future<String> hashPassword(String password) => _newHash(password);
+
+  /// True if [plain] is the correct password for the account with [userId].
+  Future<bool> checkPasswordForUserId(String userId, String plain) async {
+    final db = await _db.database;
+    final rows = await db.query('users',
+        columns: ['password_hash'],
+        where: 'user_id = ?',
+        whereArgs: [userId],
+        limit: 1);
+    if (rows.isEmpty) return false;
+    return _verify(plain, rows.first['password_hash'] as String?);
+  }
 
   Future<dynamic> getDatabase() => _db.database;
 
@@ -328,10 +363,50 @@ class AuthService {
   // ---------------------------------------------------------------------------
   // PRIVATE HELPERS
   // ---------------------------------------------------------------------------
-  String _hashPassword(String input) {
-    final bytes = utf8.encode(input);
-    final digest = sha256.convert(bytes);
-    return digest.toString();
+  // Stored format: "v2:<iterations>:<salt base64>:<hash base64>" (PBKDF2-HMAC-
+  // SHA256, random 16-byte salt). Older accounts hold a plain 64-character
+  // SHA-256 hex string; they still log in and are upgraded automatically.
+  static const int _pbkdf2Iterations = 10000;
+
+  Future<String> _newHash(String input) async {
+    final rnd = Random.secure();
+    final salt = List<int>.generate(16, (_) => rnd.nextInt(256));
+    final dk = await compute(
+        _pbkdf2Isolate, <dynamic>[input, salt, _pbkdf2Iterations, 32]);
+    return 'v2:$_pbkdf2Iterations:${base64Encode(salt)}:${base64Encode(dk)}';
+  }
+
+  Future<bool> _verify(String input, String? stored) async {
+    if (stored == null || stored.isEmpty) return false;
+    if (stored.startsWith('v2:')) {
+      final parts = stored.split(':');
+      if (parts.length != 4) return false;
+      final iterations = int.tryParse(parts[1]);
+      if (iterations == null || iterations < 1000 || iterations > 2000000) {
+        return false;
+      }
+      try {
+        final salt = base64Decode(parts[2]);
+        final expected = base64Decode(parts[3]);
+        final actual = await compute(
+            _pbkdf2Isolate, <dynamic>[input, salt, iterations, expected.length]);
+        return _constantTimeEquals(actual, expected);
+      } catch (_) {
+        return false;
+      }
+    }
+    // Legacy unsalted SHA-256
+    final legacy = sha256.convert(utf8.encode(input)).toString();
+    return _constantTimeEquals(utf8.encode(legacy), utf8.encode(stored));
+  }
+
+  bool _constantTimeEquals(List<int> a, List<int> b) {
+    if (a.length != b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) {
+      diff |= a[i] ^ b[i];
+    }
+    return diff == 0;
   }
 
   String _normalizeAnswer(String answer) =>
@@ -408,4 +483,33 @@ class _RegionResult {
   final String? region;
   final bool isResolved;
   const _RegionResult({this.region, required this.isResolved});
+}
+
+/// Runs in a background isolate so hashing never freezes the screen.
+List<int> _pbkdf2Isolate(List<dynamic> args) {
+  final password = args[0] as String;
+  final salt = (args[1] as List).cast<int>();
+  final iterations = args[2] as int;
+  final length = args[3] as int;
+  final hmac = Hmac(sha256, utf8.encode(password));
+  final blocks = (length / 32).ceil();
+  final out = <int>[];
+  for (var block = 1; block <= blocks; block++) {
+    var u = hmac.convert([
+      ...salt,
+      (block >> 24) & 0xff,
+      (block >> 16) & 0xff,
+      (block >> 8) & 0xff,
+      block & 0xff,
+    ]).bytes;
+    final t = List<int>.from(u);
+    for (var i = 1; i < iterations; i++) {
+      u = hmac.convert(u).bytes;
+      for (var j = 0; j < t.length; j++) {
+        t[j] ^= u[j];
+      }
+    }
+    out.addAll(t);
+  }
+  return out.sublist(0, length);
 }

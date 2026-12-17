@@ -31,6 +31,8 @@ import 'screens/horticulture/horticulture_screen.dart';
 import 'screens/knowledge_base/knowledge_base_screen.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'config/feature_flags.dart';
+import 'widgets/reminder_sync.dart';
+import 'widgets/terms_gate.dart';
 import 'widgets/update_checker.dart';
 import 'screens/paywall/paywall_screen.dart';
 import 'screens/paywall/payment_success_screen.dart';
@@ -154,7 +156,7 @@ class AgricAssistApp extends StatelessWidget {
           '/payment-success':  (context) => const PaymentSuccessScreen(),
 
           // ── Core (base subscription gate) ────────────
-          '/dashboard':        (context) => const _SubscriptionGate(child: UpdateChecker(child: DashboardScreen())),
+          '/dashboard':        (context) => const _SubscriptionGate(child: UpdateChecker(child: TermsGate(child: ReminderSync(child: DashboardScreen())))),
           '/crops':            (context) => const _SubscriptionGate(child: CropManagementScreen()),
           '/livestock':        (context) => const _SubscriptionGate(child: LivestockScreen()),
           '/weather':          (context) => const _SubscriptionGate(child: WeatherScreen()),

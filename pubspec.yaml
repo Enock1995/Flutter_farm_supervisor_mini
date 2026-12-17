@@ -65,6 +65,10 @@ dependencies:
   # Restore from a backup file
   file_picker: ^8.1.2
 
+  # Task reminders (kept on the 19.x line: newer majors need a newer Flutter/AGP)
+  flutter_local_notifications: ^19.5.0
+  timezone: ^0.10.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

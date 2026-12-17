@@ -2,6 +2,7 @@
 import 'package:flutter/foundation.dart';
 import '../services/database_service.dart';
 import '../services/farm_calendar_service.dart';
+import '../services/notification_service.dart';
 
 class FarmCalendarProvider extends ChangeNotifier {
   final DatabaseService _db = DatabaseService();
@@ -61,6 +62,11 @@ class FarmCalendarProvider extends ChangeNotifier {
       .map((t) => t.date.day)
       .toSet();
 
+  /// Keeps phone reminders in step with the saved tasks.
+  void _syncReminders() {
+    NotificationService.instance.syncTasks(List.of(_tasks));
+  }
+
   void setFocusedMonth(DateTime month) {
     _focusedMonth = month;
     notifyListeners();
@@ -98,6 +104,7 @@ class FarmCalendarProvider extends ChangeNotifier {
         orderBy: 'date ASC',
       );
       _tasks = maps.map(CalendarTask.fromMap).toList();
+      _syncReminders();
       _error = null;
     } catch (e) {
       _error = e.toString();
@@ -166,6 +173,7 @@ class FarmCalendarProvider extends ChangeNotifier {
       await db.insert('farm_calendar_tasks', task.toMap());
       _tasks.add(task);
       _tasks.sort((a, b) => a.date.compareTo(b.date));
+      _syncReminders();
       notifyListeners();
       return task;
     } catch (e) {
@@ -182,6 +190,7 @@ class FarmCalendarProvider extends ChangeNotifier {
     final task = _tasks[idx];
     final updated = task.copyWith(isCompleted: !task.isCompleted);
     _tasks[idx] = updated;
+    _syncReminders();
     notifyListeners();
 
     // Only persist real tasks (not in-memory smart suggestions)
@@ -205,6 +214,7 @@ class FarmCalendarProvider extends ChangeNotifier {
         orElse: () => _tasks.first);
 
     _tasks.removeWhere((t) => t.id == taskId);
+    _syncReminders();
     notifyListeners();
 
     if (!task.isSmartSuggestion) {

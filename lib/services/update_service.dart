@@ -30,12 +30,22 @@ class _RemoteConfig {
   final int latestBuild;
   final int minBuild;
   final String message;
-  const _RemoteConfig(this.latestBuild, this.minBuild, this.message);
+  final DateTime? expiresOn; // end of this day, local time
+  const _RemoteConfig(
+      this.latestBuild, this.minBuild, this.message, this.expiresOn);
+}
+
+String _fmtDate(DateTime d) {
+  const m = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+  ];
+  return '${d.day} ${m[d.month - 1]} ${d.year}';
 }
 
 class UpdateService {
   static const String configUrl =
-      'https://www.sect.co.zw/agricassistzw/app-config.json';
+      'https://www.sect.co.zw/projects/agricassist/app-config.json';
 
   /// Play reports an update has been waiting this long -> version is obsolete.
   static const int forceAfterStalenessDays = 45;
@@ -80,16 +90,28 @@ class UpdateService {
       final belowMin = remote != null && installed < remote.minBuild;
       final remoteNewer = remote != null && installed < remote.latestBuild;
 
+      // Countdown: the website file can say "builds older than latest stop
+      // working on this date".
+      final expiresOn = remote?.expiresOn;
+      final expired = remoteNewer &&
+          expiresOn != null &&
+          DateTime.now().isAfter(expiresOn);
+      final daysLeft = (remoteNewer && expiresOn != null && !expired)
+          ? expiresOn.difference(DateTime.now()).inDays + 1
+          : null;
+
       // Obsolete only when an update really exists for this user, so a typo
       // in the JSON can never lock everyone out of an app that is current.
       final mustUpdate = (playHasUpdate &&
               (belowMin ||
+                  expired ||
                   priority >= 4 ||
                   staleDays >= forceAfterStalenessDays)) ||
-          (play == null && belowMin);
+          (play == null && (belowMin || expired));
 
       if (mustUpdate) {
-        await _showBlocking(context, pkg.packageName, play, remote?.message);
+        await _showBlocking(context, pkg.packageName, play, remote?.message,
+            expiredOn: expired ? expiresOn : null);
         return;
       }
 
@@ -99,7 +121,8 @@ class UpdateService {
             ? (play?.availableVersionCode ?? 0)
             : (remote?.latestBuild ?? 0);
         await _showOptional(
-            context, pkg.packageName, play, remote?.message, build);
+            context, pkg.packageName, play, remote?.message, build,
+            daysLeft: daysLeft, expiresOn: expiresOn);
       }
     } catch (_) {
       // Never let an update check break the app.
@@ -116,10 +139,12 @@ class UpdateService {
           .timeout(const Duration(seconds: 6));
       if (r.statusCode != 200) return null;
       final m = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
+      final d = DateTime.tryParse('${m['expires_on'] ?? ''}');
       return _RemoteConfig(
         (m['latest_build'] as num?)?.toInt() ?? 0,
         (m['min_build'] as num?)?.toInt() ?? 0,
         (m['message'] as String?) ?? '',
+        d == null ? null : DateTime(d.year, d.month, d.day, 23, 59, 59),
       );
     } catch (_) {
       return null;
@@ -128,7 +153,8 @@ class UpdateService {
 
   // ── Blocking: version is obsolete ─────────────────────────────────────
   static Future<void> _showBlocking(BuildContext context, String packageName,
-      AppUpdateInfo? play, String? message) async {
+      AppUpdateInfo? play, String? message,
+      {DateTime? expiredOn}) async {
     _blockingShown = true;
     await showDialog<void>(
       context: context,
@@ -140,8 +166,12 @@ class UpdateService {
           content: Text(
             (message != null && message.trim().isNotEmpty)
                 ? message
-                : 'This version of AgricAssist ZW is out of date and is no '
-                    'longer supported. Please update to keep using the app.',
+                : expiredOn != null
+                    ? 'This version of AgricAssist ZW stopped working on '
+                        '${_fmtDate(expiredOn)}. Please update to keep using '
+                        'the app.'
+                    : 'This version of AgricAssist ZW is out of date and is no '
+                        'longer supported. Please update to keep using the app.',
           ),
           actions: [
             ElevatedButton(
@@ -171,11 +201,14 @@ class UpdateService {
 
   // ── Friendly prompt: a newer version exists ───────────────────────────
   static Future<void> _showOptional(BuildContext context, String packageName,
-      AppUpdateInfo? play, String? message, int build) async {
+      AppUpdateInfo? play, String? message, int build,
+      {int? daysLeft, DateTime? expiresOn}) async {
     final prefs = await SharedPreferences.getInstance();
     final key = 'update_snooze_until_$build';
     final until = prefs.getInt(key) ?? 0;
-    if (DateTime.now().millisecondsSinceEpoch < until) return;
+    // In the last week before the cutoff, ask every time.
+    final urgent = daysLeft != null && daysLeft <= 7;
+    if (!urgent && DateTime.now().millisecondsSinceEpoch < until) return;
     if (!context.mounted) return;
 
     final go = await showDialog<bool>(
@@ -183,10 +216,16 @@ class UpdateService {
       builder: (ctx) => AlertDialog(
         title: const Text('New version available'),
         content: Text(
-          (message != null && message.trim().isNotEmpty)
-              ? message
-              : 'A new version of AgricAssist ZW is ready, with improvements '
-                  'and fixes. Update now?',
+          [
+            if (daysLeft != null && expiresOn != null)
+              'This version stops working on ${_fmtDate(expiresOn)} '
+                  '($daysLeft ${daysLeft == 1 ? 'day' : 'days'} left). '
+                  'Please update before then.',
+            (message != null && message.trim().isNotEmpty)
+                ? message
+                : 'A new version of AgricAssist ZW is ready, with improvements '
+                    'and fixes. Update now?',
+          ].join('\n\n'),
         ),
         actions: [
           TextButton(

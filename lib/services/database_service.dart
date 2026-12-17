@@ -24,7 +24,7 @@ class DatabaseService {
   DatabaseService._internal();
 
   /// Current schema version (also used to reject backups from newer apps).
-  static const int schemaVersion = 13;
+  static const int schemaVersion = 14;
 
   Database? _database;
   static bool _factoryInitialised = false;
@@ -106,7 +106,9 @@ class DatabaseService {
         security_answer_hash TEXT,
         password_hash TEXT,
         role TEXT NOT NULL DEFAULT 'farmer',
-        ward TEXT NOT NULL DEFAULT ''
+        ward TEXT NOT NULL DEFAULT '',
+        terms_version TEXT,
+        terms_accepted_at TEXT
       )
     ''');
 
@@ -440,6 +442,15 @@ await db.execute('''
       await VetDatabaseService.createTables(db);
     }
 
+    if (oldVersion < 14) {
+      // Which version of the Terms/Privacy Policy each user accepted.
+      for (final col in ['terms_version', 'terms_accepted_at']) {
+        try {
+          await db.execute('ALTER TABLE users ADD COLUMN $col TEXT');
+        } catch (_) {} // already there
+      }
+    }
+
     if (oldVersion < 13) {
       // Safety: if an older-schema animal_health_records table exists (it has
       // an age_months column), move it aside so the new schema is created.
@@ -620,6 +631,29 @@ await db.execute('''
       where: 'user_id = ?',
       whereArgs: [userId],
     );
+  }
+
+  Future<String?> getUserTermsVersion(String userId) async {
+    final db = await database;
+    final rows = await db.query('users',
+        columns: ['terms_version'],
+        where: 'user_id = ?',
+        whereArgs: [userId],
+        limit: 1);
+    if (rows.isEmpty) return null;
+    return rows.first['terms_version'] as String?;
+  }
+
+  Future<void> setUserTermsAccepted(String userId, String version) async {
+    final db = await database;
+    await db.update(
+        'users',
+        {
+          'terms_version': version,
+          'terms_accepted_at': DateTime.now().toIso8601String(),
+        },
+        where: 'user_id = ?',
+        whereArgs: [userId]);
   }
 
   /// Permanently removes every row belonging to [userId] from every table

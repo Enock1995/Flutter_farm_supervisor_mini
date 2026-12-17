@@ -3,6 +3,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../config/terms_config.dart';
 import '../../config/feature_flags.dart';
 import '../../constants/app_theme.dart';
 import '../../constants/zimbabwe_districts.dart';
@@ -37,6 +39,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   String? _selectedSecurityQuestion;
   final _securityAnswerController = TextEditingController();
   bool _obscureAnswer = true;
+  bool _acceptedTerms = false;
 
   static const List<String> _securityQuestions = [
     "What is your mother's maiden name?",
@@ -184,6 +187,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   // SUBMIT
   // ---------------------------------------------------------------------------
   Future<void> _submit() async {
+    if (!_acceptedTerms) {
+      _showError(
+          'Please tick the box to accept the Terms and Conditions and Privacy Policy.');
+      return;
+    }
     if (_selectedSecurityQuestion == null) {
       _showError('Please select a security question.');
       return;
@@ -587,7 +595,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   setState(() => _obscureAnswer = !_obscureAnswer),
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 20),
+          _buildTermsCheckbox(),
+          const SizedBox(height: 20),
 
           Consumer<AuthProvider>(
             builder: (context, auth, _) => PrimaryButton(
@@ -606,6 +616,42 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   // ---------------------------------------------------------------------------
   // SHARED WIDGETS
   // ---------------------------------------------------------------------------
+  Widget _termsLink(String label, String url) => InkWell(
+        onTap: () => launchUrl(Uri.parse(url),
+            mode: LaunchMode.externalApplication),
+        child: Text(label,
+            style: AppTextStyles.bodySmall.copyWith(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w700,
+                decoration: TextDecoration.underline)),
+      );
+
+  Widget _buildTermsCheckbox() {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Checkbox(
+          value: _acceptedTerms,
+          onChanged: (v) => setState(() => _acceptedTerms = v ?? false),
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text('I agree to the ', style: AppTextStyles.bodySmall),
+                _termsLink('Terms and Conditions', TermsConfig.termsUrl),
+                Text(' and ', style: AppTextStyles.bodySmall),
+                _termsLink('Privacy Policy', TermsConfig.privacyUrl),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildProvinceDropdown() {
     final provinces =
         ZimbabweDistricts.provinceDistricts.keys.toList()..sort();
